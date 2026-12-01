@@ -29,10 +29,8 @@ export interface AIService {
 /**
  * Available Gemini models (free tier)
  */
-export type GeminiModel =
-	| 'gemini-3-flash-preview' // Recommended
-	| 'gemini-2.5-flash' // Stable option
-	| 'gemini-2.5-flash-lite' // Lite version
+import type { GeminiModel } from '@/constants/gemini-models'
+export type { GeminiModel } from '@/constants/gemini-models'
 
 /** Combined AI model type for settings */
 export type AIModel = GeminiModel
@@ -64,6 +62,7 @@ export type ChatPart = { text: string }
  * Part in Gemini API response content
  */
 export interface GeminiResponsePart {
+	thought?: boolean
 	text?: string
 }
 

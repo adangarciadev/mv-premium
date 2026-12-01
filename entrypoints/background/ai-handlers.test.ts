@@ -58,7 +58,7 @@ describe('setupGeminiHandler', () => {
 
 		const result = await handler?.({
 			data: {
-				model: 'gemini-2.5-flash',
+				model: 'gemini-3.5-flash-lite',
 				history: [{ role: 'user', parts: [{ text: 'Resume esto' }] }],
 			},
 		})
@@ -66,15 +66,30 @@ describe('setupGeminiHandler', () => {
 		expect(result).toEqual({
 			success: true,
 			text: 'Respuesta generada',
-			modelUsed: 'gemini-2.5-flash',
+			modelUsed: 'gemini-3.5-flash-lite',
 		})
 		expect(fetchMock).toHaveBeenCalledWith(
-			'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=test-gemini-key',
+			'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=test-gemini-key',
 			expect.objectContaining({
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 			})
 		)
+	})
+
+	it('falls back from an unavailable Hydrogen and returns only the visible Flash-Lite output', async () => {
+		mockSettingsGetValue.mockResolvedValue(JSON.stringify({ state: { geminiApiKey: 'test-key' } }))
+		const fetchMock = vi.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ error: {} }, { status: 503 }))
+			.mockResolvedValueOnce(Response.json({
+				candidates: [{ content: { parts: [{ thought: true, text: 'thinking' }, { text: 'uno' }, { text: ' dos' }] } }],
+			}))
+		setupGeminiHandler()
+		const handler = handlers.get('generateGemini') as GenerateGeminiHandler
+		expect(await handler({ data: { model: 'gemini-4-hydrogen', prompt: 'Resumen' } })).toEqual({
+			success: true, text: 'uno dos', modelUsed: 'gemini-3.5-flash-lite',
+		})
+		expect(fetchMock).toHaveBeenCalledTimes(2)
 	})
 
 	it('returns a safe error when no Gemini key is configured', async () => {
@@ -86,7 +101,7 @@ describe('setupGeminiHandler', () => {
 
 		const result = await handler?.({
 			data: {
-				model: 'gemini-2.5-flash',
+				model: 'gemini-3.5-flash-lite',
 				prompt: 'Resume esto',
 			},
 		})
@@ -103,8 +118,8 @@ describe('setupGeminiHandler', () => {
 		vi.spyOn(globalThis, 'fetch').mockResolvedValue(
 			Response.json({
 				models: [
-					{ name: 'models/gemini-2.5-flash' },
-					{ name: 'models/gemini-2.5-flash-lite' },
+					{ name: 'models/gemini-3.5-flash-lite' },
+					{ name: 'models/gemini-4-hydrogen' },
 					{ name: 'models/embedding-001' },
 				],
 			})
@@ -118,7 +133,7 @@ describe('setupGeminiHandler', () => {
 		expect(result).toEqual({
 			success: true,
 			message: 'Conexion correcta. 3 modelos disponibles (2 Gemini).',
-			availableModelIds: ['gemini-2.5-flash', 'gemini-2.5-flash-lite'],
+			availableModelIds: ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'],
 		})
 	})
 })

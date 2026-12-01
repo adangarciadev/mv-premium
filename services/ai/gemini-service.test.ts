@@ -22,12 +22,12 @@ describe('GeminiService', () => {
 	it('creates a service when Gemini is configured without sending the API key through messaging', async () => {
 		mockGetSettings.mockResolvedValue({
 			geminiApiKey: 'test-gemini-key',
-			aiModel: 'gemini-2.5-flash',
+			aiModel: 'gemini-3.5-flash-lite',
 		})
 		mockSendMessage.mockResolvedValue({
 			success: true,
 			text: 'Respuesta generada',
-			modelUsed: 'gemini-2.5-flash',
+			modelUsed: 'gemini-3.5-flash-lite',
 		})
 
 		const service = await getAIService()
@@ -36,7 +36,7 @@ describe('GeminiService', () => {
 		await service?.chat([{ role: 'user', parts: [{ text: 'Resume esto' }] }])
 
 		expect(mockSendMessage).toHaveBeenCalledWith('generateGemini', {
-			model: 'gemini-2.5-flash',
+			model: 'gemini-3.5-flash-lite',
 			history: [{ role: 'user', parts: [{ text: 'Resume esto' }] }],
 		})
 		expect(mockSendMessage.mock.calls[0][1]).not.toHaveProperty('apiKey')
@@ -46,7 +46,7 @@ describe('GeminiService', () => {
 		mockSendMessage.mockResolvedValue({
 			success: true,
 			message: 'Conexion correcta. 1 modelos disponibles (1 Gemini).',
-			availableModelIds: ['gemini-2.5-flash'],
+			availableModelIds: ['gemini-3.5-flash-lite'],
 		})
 
 		const result = await testGeminiConnection()

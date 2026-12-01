@@ -22,7 +22,7 @@ const BASE_SUMMARY: ThreadSummary = {
 	uniqueAuthors: 8,
 	pageNumber: 2,
 	generationMs: 1500,
-	modelUsed: 'gemini-3-flash-preview',
+	modelUsed: 'gemini-3.5-flash-lite',
 }
 
 describe('toThreadSummaryViewModel', () => {

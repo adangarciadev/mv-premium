@@ -1,3 +1,4 @@
+import { DEFAULT_AI_MODEL } from '@/constants/gemini-models'
 /**
  * Settings Defaults - Default values for all settings
  *
@@ -25,7 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
 
 	// AI Settings
 	geminiApiKey: '',
-	aiModel: 'gemini-3-flash-preview',
+	aiModel: DEFAULT_AI_MODEL,
 
 	// Football Calendar
 	footballDataApiKey: '',

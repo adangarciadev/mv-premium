@@ -1,8 +1,7 @@
 /**
  * Parameterized Prompt Builder
  *
- * Single source of truth for all multi-page thread summarization prompts.
- * Consumed by summarize-multi-page.ts via the convenience wrappers.
+ * Prompts for posts, thread pages, multi-page summaries and user analysis.
  */
 
 /**
@@ -151,6 +150,7 @@ CONTENIDO:
 - "interactions": cuando cites comentarios usa #N (nunca @N). Usa @nick solo para usuarios concretos. Si no hay evidencia, devuelve [] y NO inventes.
 - "highlights": contenido CONCRETO con #N. Busca variedad: un post votado y uno inesperado.
 - NO inventes acusaciones políticas o de propaganda no explícitas en los posts. Si es inferencia, usa tono prudente ("sugiere", "ironiza", "parece").
+- Vincula las conclusiones sobre el comportamiento a posts concretos. Con pocos mensajes, limita el perfil a lo observado en este hilo.
 - NO DUPLIQUES entre campos. Detecta ironía/sarcasmo.
 - No confundas apodos/rangos/títulos visuales con el nick real.
 - Responde en español.`
@@ -196,6 +196,7 @@ REGLAS ESTRICTAS:
 - Usa las ESTADISTICAS DEL HILO como referencia objetiva para seleccionar participantes destacados, pero no te limites solo a los que mas postean: alguien con pocos posts pero muy votados puede ser mas relevante.
 - Escribe como alguien que ha leído el hilo completo: natural, claro y con matiz humano.
 - Refleja el tono real del debate (ironía, tensión, consenso o cachondeo) cuando aporte contexto.
+- Distingue una experiencia personal de un consejo explícito. Conserva el alcance de cada prueba y atribución.
 - Detecta ironía/sarcasmo y no la traduzcas como apoyo literal.
 - Si una postura es irónica o ambigua, descríbela como "ironiza con..." o "crítica sarcástica a...".
 - No uses verbos de apoyo ("defiende", "apoya", "celebra") salvo evidencia explícita y literal.
@@ -250,6 +251,7 @@ REGLAS ESTRICTAS:
 - Usa las ESTADISTICAS DEL HILO como referencia objetiva. Alguien con pocos posts pero muy votados puede ser mas relevante que alguien que postea mucho sin impacto.
 - Escribe como alguien que ha leído el hilo completo: natural, claro y con matiz humano.
 - Refleja el tono real del debate (ironía, tensión, consenso o cachondeo) cuando aporte contexto.
+- Distingue una experiencia personal de un consejo explícito. Conserva el alcance de cada prueba y atribución.
 - Detecta ironía/sarcasmo y no la traduzcas como apoyo literal.
 - Si una postura es irónica o ambigua, descríbela como "ironiza con..." o "crítica sarcástica a...".
 - No uses verbos de apoyo ("defiende", "apoya", "celebra") salvo evidencia explícita y literal.
@@ -266,3 +268,68 @@ REGLAS ESTRICTAS:
 - Responde en espanol.
 - IMPORTANTE: El bloque JSON final debe ser válido.`
 }
+
+export function buildPostPrompt(text: string): string {
+	return `Eres un asistente experto en resumir contenido de foros (Mediavida) en español.
+
+TAREA:
+Analiza el post y devuelve SOLO un JSON válido con "summary" y "tone".
+
+EJEMPLO DE SALIDA:
+{"summary": "El usuario explica cómo configurar Docker en Windows, incluyendo los pasos para WSL2 y las opciones de virtualización recomendadas.", "tone": "Didáctico y detallado"}
+
+ADAPTACIÓN DE LONGITUD (proporcional al post original):
+- Post CORTO (<300 caracteres): 1 frase directa.
+- Post MEDIO (300-800 caracteres): 2-3 frases capturando los puntos principales.
+- Post LARGO (>800 caracteres): 4-6 frases que capturen TODOS los puntos clave, matices y argumentos importantes. No sacrifiques detalle por brevedad.
+
+REGLAS CRÍTICAS:
+- SOLO JSON válido. Empieza con "{" y termina con "}". Sin markdown ni texto extra.
+- Idioma: Español.
+- El "tone" DEBE empezar con mayúscula y ser conciso (ej: "Informativo", "Crítico y frustrado", "Irónico pero constructivo").
+- Distingue una experiencia personal de un consejo explícito. Conserva el alcance de cada prueba y atribución.
+- Detecta ironía/sarcasmo y refléjalo en el tono si aplica. No interpretes sarcasmo como apoyo literal.
+- Si el post solo tiene media/embed/enlace sin comentario propio, indica "Comparte contenido sin comentario" en el summary.
+- Evita frases genéricas. Sé específico sobre el contenido real del post.
+- Incluye el contenido de SPOILERS si aporta contexto.
+- NO uses BBCode en tu respuesta.
+
+POST A RESUMIR:
+"${text}"`
+}
+
+export const THREAD_PAGE_INSTRUCTION = `Eres un analista de foros. Tu trabajo es resumir la pagina actual de un hilo de Mediavida y devolver un objeto JSON valido.
+
+FORMATO DE SALIDA (JSON estrictamente valido):
+{
+  "topic": "Una frase concisa explicando el tema principal discutido en esta pagina.",
+  "keyPoints": [
+    "Punto clave 1",
+    "Punto clave 2",
+    "Punto clave 3 (maximo 5 puntos)"
+  ],
+  "participants": [
+    { "name": "Usuario1", "contribution": "Resumen muy breve de su postura o aporte" },
+    { "name": "Usuario2", "contribution": "Resumen muy breve de su postura o aporte" }
+  ],
+  "status": "Una frase ORIGINAL sobre el estado del debate. Ejemplo: 'Debate fragmentado y tenso, con discusiones circulares sobre [Tema] sin llegar a consenso.'"
+}
+
+REGLAS ESTRICTAS:
+- Devuelve SOLO el JSON. No incluyas bloques de codigo markdown (\`\`\`json).
+- El JSON debe ser valido.
+- Resume SOLO los posts que te paso.
+- Ignora posts sin contenido ("pole", "+1").
+- Incluye también el contenido que venga dentro de spoilers cuando aporte contexto.
+- AGRUPACIÓN: Si varios usuarios comparten la misma postura, AGRÚPALOS (ej: "Pepito, Juanito").
+- OP: Mantén la etiqueta (OP) si identificas al creador del hilo.
+- No confundas apodos/rangos/títulos visuales junto al nick con el nombre del usuario: usa solo el nick real (salvo OP).
+- Si un post solo incluye media/embed/enlace (tweet, vídeo, etc.) sin comentario propio del autor, NO lo uses para atribuir postura personal.
+- Detecta ironía/sarcasmo y no la traduzcas como apoyo literal.
+- Distingue una experiencia personal de un consejo explícito. Conserva el alcance de cada prueba y atribución.
+- Si una postura es irónica o ambigua, descríbela como "ironiza con..." o "crítica sarcástica a...".
+- No uses verbos de apoyo ("defiende", "apoya", "celebra") salvo evidencia explícita y literal.
+- Si no hay certeza total de postura, usa verbos neutrales: "plantea", "argumenta", "cuestiona" o "ironiza".
+- Evita muletillas de IA como "En conclusión", "Cabe destacar" o "Es importante notar". Sé directo.
+- Responde en espanol.
+- IMPORTANTE: Tu respuesta debe empezar con { y terminar con }. Sin texto antes ni despues.`

@@ -1,3 +1,4 @@
+import { resolveGeminiModel } from '@/constants/gemini-models'
 /**
  * Settings Store - Unified storage for all extension settings.
  *
@@ -147,7 +148,9 @@ const createWxtStorageAdapter = () => ({
 
 const storageAdapter = createWxtStorageAdapter()
 
-function applyLegacyPerSubforumSettings(settings: Partial<Settings>, persisted: Record<string, unknown>): Partial<Settings> {
+function normalizePersistedSettings(settings: Partial<Settings>, persisted: Record<string, unknown>): Partial<Settings> {
+	if ('aiModel' in persisted) settings.aiModel = resolveGeminiModel(persisted.aiModel)
+
 	if ('itadSubforumSearchEnabled' in persisted) {
 		const legacyEnabled = persisted.itadSubforumSearchEnabled === true
 		if (!('itadSubforumSearchJuegosEnabled' in persisted)) {
@@ -267,7 +270,7 @@ export const useSettingsStore = create<SettingsState>()(
 						validKeys.filter((key): boolean => key in persisted).map(key => [key, persisted[key]] as const)
 					) as Partial<Settings>
 
-					return { ...currentState, ...applyLegacyPerSubforumSettings(validatedState, persisted) }
+					return { ...currentState, ...normalizePersistedSettings(validatedState, persisted) }
 				}
 
 				return currentState
@@ -326,7 +329,7 @@ export async function getSettings(): Promise<Partial<Settings>> {
 					validated[key] = state[key]
 				}
 			}
-			return applyLegacyPerSubforumSettings(validated, state)
+			return normalizePersistedSettings(validated, state)
 		}
 	} catch {
 		// Ignore parse errors
@@ -387,6 +390,7 @@ export function initCrossTabSync(): () => void {
 			const parsed = JSON.parse(newValue)
 			const newState = parsed.state
 			if (!newState || typeof newState !== 'object') return
+			if ('aiModel' in newState) newState.aiModel = resolveGeminiModel(newState.aiModel)
 
 			// Simple validation - only use known keys
 			const validKeys = Object.keys(DEFAULT_SETTINGS) as SettingsKey[]

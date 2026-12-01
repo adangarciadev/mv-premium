@@ -11,7 +11,7 @@ import { getAvailableModels } from '@/services/ai/gemini-service'
 interface AIModelLabelResult {
 	/** The model ID to display (actual if available, otherwise configured) */
 	displayModel: string
-	/** Human-readable model label (e.g. "Gemini 2.5 Flash") */
+	/** Human-readable model label (e.g. "Gemini 3.5 Flash-Lite") */
 	modelLabel: string
 	/** True if the actual model differs from the configured one (rate-limit fallback) */
 	isModelFallback: boolean

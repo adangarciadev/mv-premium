@@ -51,6 +51,16 @@ describe('settings-store', () => {
 		})
 	})
 
+	it.each(['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'])(
+		'hydrates legacy %s as Flash-Lite while preserving unrelated settings',
+		model => {
+			const merge = useSettingsStore.persist.getOptions().merge!
+			const state = merge({ aiModel: model, geminiApiKey: 'local-test' }, useSettingsStore.getState())
+			expect(state.aiModel).toBe('gemini-3.5-flash-lite')
+			expect(state.geminiApiKey).toBe('local-test')
+		}
+	)
+
 	describe('default values', () => {
 		it('has correct default theme', () => {
 			expect(useSettingsStore.getState().theme).toBe('dark')
@@ -358,9 +368,9 @@ describe('settings-store', () => {
 
 		it('setAIModel updates AI model', () => {
 			act(() => {
-				useSettingsStore.getState().setAIModel('gemini-2.5-flash-lite')
+				useSettingsStore.getState().setAIModel('gemini-4-hydrogen')
 			})
-			expect(useSettingsStore.getState().aiModel).toBe('gemini-2.5-flash-lite')
+			expect(useSettingsStore.getState().aiModel).toBe('gemini-4-hydrogen')
 		})
 	})
 })

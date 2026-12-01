@@ -1,3 +1,4 @@
+import { resolveGeminiModel } from '@/constants/gemini-models'
 /**
  * AI Service - Gemini API via Background Script
  * Simplified version - only for generating text (summaries, rewrites, etc.)
@@ -67,10 +68,10 @@ class GeminiService implements AIService {
  */
 export async function getAIService(): Promise<AIService | null> {
 	const settings = await getSettings()
-	const { geminiApiKey, aiModel = 'gemini-3-flash-preview' } = settings
+	const { geminiApiKey, aiModel } = settings
 
 	if (geminiApiKey) {
-		return new GeminiService(aiModel)
+		return new GeminiService(resolveGeminiModel(aiModel))
 	}
 
 	return null
@@ -86,10 +87,4 @@ export async function testGeminiConnection(): Promise<{ success: boolean; messag
 /**
  * Get list of available Gemini models for the UI
  */
-export function getAvailableModels() {
-	return [
-		{ value: 'gemini-3-flash-preview', label: 'Gemini 3.0 Flash Preview', description: 'Recomendado (Default)' },
-		{ value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash', description: 'Estable y equilibrado' },
-		{ value: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash Lite', description: 'Versión ligera' },
-	]
-}
+export { getAvailableModels } from '@/constants/gemini-models'

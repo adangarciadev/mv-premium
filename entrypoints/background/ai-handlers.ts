@@ -1,3 +1,4 @@
+import { GEMINI_MODEL_IDS, resolveGeminiModel } from '@/constants/gemini-models'
 /**
  * AI Handlers Module
  * Handles Gemini AI API requests from content scripts.
@@ -31,15 +32,6 @@ async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit, tim
 // Constants - Gemini
 // =============================================================================
 
-/**
- * Fallback models in order of preference.
- * Keep this chain strictly within Gemini models.
- */
-const GEMINI_FALLBACK_MODELS = [
-	'gemini-3-flash-preview',
-	'gemini-2.5-flash',
-	'gemini-2.5-flash-lite',
-] as const
 
 const GEMINI_FETCH_TIMEOUT_MS = 75_000
 const GEMINI_MAX_TOTAL_RETRY_WINDOW_MS = 95_000
@@ -105,8 +97,8 @@ export function setupGeminiHandler(): void {
 		}
 
 		// Start with requested model, or use first fallback
-		const startModel = model || GEMINI_FALLBACK_MODELS[0]
-		const modelsToTry = [startModel, ...GEMINI_FALLBACK_MODELS.filter(m => m !== startModel)]
+		const startModel = resolveGeminiModel(model)
+		const modelsToTry = [startModel, ...GEMINI_MODEL_IDS.filter(m => m !== startModel)]
 
 		let currentModelIndex = 0
 
@@ -162,10 +154,10 @@ export function setupGeminiHandler(): void {
 					const parts: GeminiResponsePart[] = candidate?.content?.parts || []
 
 					// Extract text
-					const textPart = parts.find(
-						(p): p is GeminiResponsePart & { text: string } => 'text' in p && typeof p.text === 'string'
+					const textParts = parts.filter(
+						(p): p is GeminiResponsePart & { text: string } => !p.thought && typeof p.text === 'string'
 					)
-					const text = textPart ? textPart.text : ''
+					const text = textParts.map(part => part.text).join('')
 
 					return {
 						success: true,
@@ -174,9 +166,13 @@ export function setupGeminiHandler(): void {
 					}
 				}
 
-				const errorData = await response.json()
 
-				// Handle 429 - Rate limit exceeded: try next model
+				if (response.status === 503 && currentModelIndex + 1 < modelsToTry.length) {
+					currentModelIndex++
+					attempts = 0
+					continue
+				}
+
 				if (response.status === 429) {
 					logger.warn(`Rate limited on ${currentModel}. Trying next model...`)
 
@@ -191,7 +187,7 @@ export function setupGeminiHandler(): void {
 					return { success: false, error: 'Todos los modelos agotados. Espera un momento.' }
 				}
 
-				// Handle other errors
+				const errorData = await response.json()
 				return {
 					success: false,
 					error: errorData.error?.message || `Error ${response.status}`,

@@ -17,7 +17,8 @@ import type { UserTemplates } from '@/types/templates'
 export type ThemeMode = 'light' | 'dark' | 'system'
 
 /** AI Model options - Gemini */
-export type GeminiModel = 'gemini-3-flash-preview' | 'gemini-2.5-flash' | 'gemini-2.5-flash-lite'
+import type { GeminiModel } from '@/constants/gemini-models'
+export type { GeminiModel } from '@/constants/gemini-models'
 
 /** Combined AI model type */
 export type AIModel = GeminiModel

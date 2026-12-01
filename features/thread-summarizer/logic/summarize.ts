@@ -8,6 +8,7 @@
  * - Robust avatar hydration (exact-first, strict partial matching)
  */
 
+import { THREAD_PAGE_INSTRUCTION } from './prompt-builder'
 import { getAIService } from '@/services/ai/gemini-service'
 import { logger } from '@/lib/logger'
 import {
@@ -52,45 +53,6 @@ type SummaryPayload = {
 }
 
 // =============================================================================
-// PROMPT - JSON Structure
-// =============================================================================
-
-const SYSTEM_INSTRUCTION = `Eres un analista de foros. Tu trabajo es resumir la pagina actual de un hilo de Mediavida y devolver un objeto JSON valido.
-
-FORMATO DE SALIDA (JSON estrictamente valido):
-{
-  "topic": "Una frase concisa explicando el tema principal discutido en esta pagina.",
-  "keyPoints": [
-    "Punto clave 1",
-    "Punto clave 2",
-    "Punto clave 3 (maximo 5 puntos)"
-  ],
-  "participants": [
-    { "name": "Usuario1", "contribution": "Resumen muy breve de su postura o aporte" },
-    { "name": "Usuario2", "contribution": "Resumen muy breve de su postura o aporte" }
-  ],
-  "status": "Una frase ORIGINAL sobre el estado del debate. Ejemplo: 'Debate fragmentado y tenso, con discusiones circulares sobre [Tema] sin llegar a consenso.'"
-}
-
-REGLAS ESTRICTAS:
-- Devuelve SOLO el JSON. No incluyas bloques de codigo markdown (\`\`\`json).
-- El JSON debe ser valido.
-- Resume SOLO los posts que te paso.
-- Ignora posts sin contenido ("pole", "+1").
-- Incluye también el contenido que venga dentro de spoilers cuando aporte contexto.
-- AGRUPACIÓN: Si varios usuarios comparten la misma postura, AGRÚPALOS (ej: "Pepito, Juanito").
-- OP: Mantén la etiqueta (OP) si identificas al creador del hilo.
-- No confundas apodos/rangos/títulos visuales junto al nick con el nombre del usuario: usa solo el nick real (salvo OP).
-- Si un post solo incluye media/embed/enlace (tweet, vídeo, etc.) sin comentario propio del autor, NO lo uses para atribuir postura personal.
-- Detecta ironía/sarcasmo y no la traduzcas como apoyo literal.
-- Si una postura es irónica o ambigua, descríbela como "ironiza con..." o "crítica sarcástica a...".
-- No uses verbos de apoyo ("defiende", "apoya", "celebra") salvo evidencia explícita y literal.
-- Si no hay certeza total de postura, usa verbos neutrales: "plantea", "argumenta", "cuestiona" o "ironiza".
-- Evita muletillas de IA como "En conclusión", "Cabe destacar" o "Es importante notar". Sé directo.
-- Responde en espanol.
-- IMPORTANTE: Tu respuesta debe empezar con { y terminar con }. Sin texto antes ni despues.`
-
-// =============================================================================
 // MAIN FUNCTION
 // =============================================================================
 
@@ -128,7 +90,7 @@ export async function summarizeCurrentThread(): Promise<ThreadSummary> {
 		const formattedPosts = formatPostsForPrompt(allPagePosts)
 		const pageInfo = pageNumber > 1 ? `(Pagina ${pageNumber} del hilo)` : '(Primera pagina del hilo)'
 
-		const finalPrompt = `${SYSTEM_INSTRUCTION}
+		const finalPrompt = `${THREAD_PAGE_INSTRUCTION}
 
 ---
 TITULO DEL HILO: ${title} ${pageInfo}

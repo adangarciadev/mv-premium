@@ -1,3 +1,4 @@
+import { DEFAULT_AI_MODEL } from '@/constants/gemini-models'
 import { useEffect, useState } from 'react'
 import { getAvailableModels } from '@/services/ai/gemini-service'
 import type { GeminiModel } from '@/store/settings-types'
@@ -20,7 +21,7 @@ export function useGeminiApiKey(open: boolean) {
 	const [geminiApiKey, setGeminiApiKey] = useState('')
 	const [geminiApiKeyDraft, setGeminiApiKeyDraft] = useState('')
 	const [savingGeminiApiKey, setSavingGeminiApiKey] = useState(false)
-	const [aiModel, setAiModelState] = useState<GeminiModel>('gemini-3-flash-preview')
+	const [aiModel, setAiModelState] = useState<GeminiModel>(DEFAULT_AI_MODEL)
 	const [savingAiModel, setSavingAiModel] = useState(false)
 	const [statusMessage, setStatusMessage] = useState<string | null>(null)
 	const [errorMessage, setErrorMessage] = useState<string | null>(null)

@@ -1,3 +1,4 @@
+import { DEFAULT_AI_MODEL, GEMINI_MODEL_IDS, migrateLegacyGeminiModel } from '@/constants/gemini-models'
 /**
  * Settings Schema - Zod validation for extension settings
  *
@@ -28,11 +29,7 @@ const positiveIntSchema = z.number().int().min(0)
 // AI MODEL SCHEMA
 // =============================================================================
 
-export const aiModelSchema = z.enum([
-	'gemini-3-flash-preview',
-	'gemini-2.5-flash',
-	'gemini-2.5-flash-lite',
-])
+export const aiModelSchema = z.preprocess(migrateLegacyGeminiModel, z.enum(GEMINI_MODEL_IDS))
 
 // =============================================================================
 // ULTRAWIDE MODE SCHEMA
@@ -64,7 +61,7 @@ export const settingsSchema = z.object({
 
 	// AI Settings
 	geminiApiKey: apiKeySchema.default(''),
-	aiModel: aiModelSchema.default('gemini-3-flash-preview'),
+	aiModel: aiModelSchema.default(DEFAULT_AI_MODEL),
 
 	// Football Calendar
 	footballDataApiKey: apiKeySchema.default(''),
