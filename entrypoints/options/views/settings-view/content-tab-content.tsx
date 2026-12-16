@@ -6,6 +6,7 @@ import PanelTopClose from 'lucide-react/dist/esm/icons/panel-top-close'
 import Sparkles from 'lucide-react/dist/esm/icons/sparkles'
 import MessageSquare from 'lucide-react/dist/esm/icons/message-square'
 import Flower2 from 'lucide-react/dist/esm/icons/flower-2'
+import ShoppingBasket from 'lucide-react/dist/esm/icons/shopping-basket'
 import Settings2 from 'lucide-react/dist/esm/icons/settings-2'
 import LayoutDashboard from 'lucide-react/dist/esm/icons/layout-dashboard'
 import Shield from 'lucide-react/dist/esm/icons/shield'
@@ -46,6 +47,7 @@ const CONTENT_SETTING_IDS = [
 	'bold-color',
 	'twitter-lite',
 	'fragrantica-embeds',
+	'mercadona-embeds',
 	'dashboard-icon',
 	'hide-header',
 	'work-mode',
@@ -58,6 +60,7 @@ export function ContentTabContent({ settingFilter }: { settingFilter?: SettingsC
 		boldColorEnabled,
 		twitterLiteEmbedsEnabled,
 		fragranticaEmbedsEnabled,
+		mercadonaEmbedsEnabled,
 		hideHeaderEnabled,
 		workModeEnabled,
 		workModeOptions,
@@ -134,6 +137,23 @@ export function ContentTabContent({ settingFilter }: { settingFilter?: SettingsC
 					onCheckedChange={checked => {
 						setSetting('fragranticaEmbedsEnabled', checked)
 						toast.success(checked ? 'Fichas de Fragrantica activadas' : 'Configuración guardada')
+					}}
+				/>
+			</SettingRow>
+
+			{showSeparatorBefore('mercadona-embeds') && <Separator />}
+			<SettingRow
+				{...rowState('mercadona-embeds')}
+				icon={<ShoppingBasket className="h-4 w-4" />}
+				label="Fichas de Mercadona"
+				description="Busca alimentos y bebidas desde el editor y consulta sus fichas en los hilos."
+			>
+				<Switch
+					aria-label="Fichas de Mercadona"
+					checked={mercadonaEmbedsEnabled}
+					onCheckedChange={checked => {
+						setSetting('mercadonaEmbedsEnabled', checked)
+						toast.success('Ajuste guardado. Recarga el hilo para aplicarlo.')
 					}}
 				/>
 			</SettingRow>

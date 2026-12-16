@@ -20,6 +20,8 @@ import {
 	type FragranticaFragranceResult,
 } from '@/lib/messaging'
 import { fetchFragranticaFragrance } from '@/services/api/fragrantica'
+import { fetchMercadonaProduct } from '@/services/api/mercadona'
+import { getMercadonaCatalog } from '@/services/api/mercadona-catalog'
 import { API_URLS, MV_BASE_URL, MV_URLS } from '@/constants'
 import type { GiphyPaginatedResponse } from '@/services/api/giphy'
 import { normalizeTweetUrl as normalizeTweetUrlBase } from '@/lib/content-modules/twitter-lite/utils'
@@ -1324,4 +1326,6 @@ export function setupApiHandlers(): void {
 	setupGiphyHandlers()
 	setupTwitterLiteHandler()
 	setupFragranticaHandler()
+	onMessage('fetchMercadonaProduct', ({ data }) => fetchMercadonaProduct(data.id))
+	onMessage('getMercadonaCatalog', getMercadonaCatalog)
 }

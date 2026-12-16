@@ -531,6 +531,17 @@ export const SETTINGS_SEARCH_INDEX: SettingSearchItem[] = [
 		isEnabled: settings => settings.fragranticaEmbedsEnabled,
 	},
 	{
+		id: 'mercadona-embeds',
+		category: 'content',
+		section: 'Embeds',
+		label: 'Fichas de Mercadona',
+		description: 'Busca alimentos y bebidas desde el editor y consulta sus fichas en los hilos.',
+		keywords: ['mercadona', 'buscador', 'catálogo', 'editor', 'precio', 'etiqueta', 'productos', 'ingredientes'],
+		settingKeys: ['mercadonaEmbedsEnabled'],
+		requiresReload: true,
+		isEnabled: settings => settings.mercadonaEmbedsEnabled,
+	},
+	{
 		id: 'dashboard-icon',
 		category: 'content',
 		section: 'Dashboard',

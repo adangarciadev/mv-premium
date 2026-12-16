@@ -62,6 +62,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	mediaHoverCardsEnabled: true,
 	steamBundleInlineCardsEnabled: true,
 	fragranticaEmbedsEnabled: true,
+	mercadonaEmbedsEnabled: true,
 	itadSubforumSearchEnabled: true,
 	itadSubforumSearchJuegosEnabled: true,
 	itadSubforumSearchHuchaEnabled: true,

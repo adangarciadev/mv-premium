@@ -22,6 +22,8 @@ import type { MobileStoreSearchResult } from '@/services/api/mobile-stores'
 import type { GiphyPaginatedResponse } from '@/services/api/giphy'
 import type { ItadGamePriceOverview, ItadGamePrices, ItadGameSearchResult } from '@/services/api/itad'
 import type { FragranticaFragrance } from '@/services/api/fragrantica'
+import type { MercadonaProduct } from '@/services/api/mercadona'
+import type { CatalogItem } from '@/services/api/mercadona-catalog'
 import type { ChatMessage } from '@/types/ai'
 import type { UploadAttemptInfo, UploadErrorCode, UploadProvider } from '@/lib/upload-errors'
 
@@ -412,6 +414,8 @@ interface ProtocolMap {
 	 * Keeps external requests and local cache outside content scripts.
 	 */
 	fetchFragranticaFragrance: (data: { url: string }) => FragranticaFragranceResult
+	fetchMercadonaProduct: (data: { id: string }) => MercadonaProduct | null
+	getMercadonaCatalog: () => CatalogItem[]
 }
 
 // =============================================================================

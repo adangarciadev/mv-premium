@@ -379,6 +379,13 @@ export async function runInjections(ctx?: unknown, pageContext?: PageContext): P
 	// =========================================================================
 	// THREAD PAGES
 	// =========================================================================
+	if ((pageContext?.isThread || window.location.pathname.includes('/nuevo-hilo')) &&
+		isFeatureEnabled(FeatureFlag.MercadonaEmbeds)) {
+		void import('@/features/mercadona-embeds')
+			.then(({ initMercadonaEmbeds }) => initMercadonaEmbeds())
+			.catch(error => logger.error('Failed to initialize Mercadona embeds', error))
+	}
+
 	if (pageContext?.isThread) {
 		const { initRelatedThreadsDisplay } = await import('@/features/related-threads')
 		initRelatedThreadsDisplay()

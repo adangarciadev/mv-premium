@@ -64,6 +64,7 @@ export const STORAGE_KEYS = {
 	LIVE_THREAD_DELAY: 'mvp-live-thread-delay',
 	HOMEPAGE_RECENT_FORUMS: 'mvp-homepage-recent-forums',
 	FRAGRANTICA_CACHE: 'mvp-fragrantica-cache',
+	MERCADONA_CACHE: 'mvp-mercadona-cache-v1', // Legacy cache, removed on first access
 
 	// MV Site Theme
 	MV_THEME: 'mvp-mv-theme',

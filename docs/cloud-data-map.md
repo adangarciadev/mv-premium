@@ -14,7 +14,7 @@ La recomendacion principal es usar una allowlist explicita de datos de usuario y
 | `localStorage` | Caches sincronas para early content scripts y nueva homepage. | No, son caches reconstruibles. |
 | `sessionStorage` | Datos pendientes durante navegacion, por ejemplo prefill o tracking diferido. | No, es estado temporal. |
 | Memoria | Caches de resumen IA y caches de sesion. | No, no es persistente. |
-| IndexedDB | No se usa actualmente. | No aplica. |
+| IndexedDB | `mvp-mercadona`, índice y fichas recientes de productos con caducidad de 24 h. | No, es una caché reconstruible. |
 
 ## Datos Persistidos
 

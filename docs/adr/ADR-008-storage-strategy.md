@@ -23,7 +23,7 @@ The extension ecosystem offers several storage APIs:
 
 ## Decision
 
-### 1. Single Backend: WXT Storage API
+### 1. Default backend — WXT Storage API
 
 Use `@wxt-dev/storage` as an abstraction over `chrome.storage`:
 
@@ -109,11 +109,27 @@ THEME: 'mv-theme',
 
 ## Alternatives Considered
 
-### IndexedDB
+### IndexedDB exception for Mercadona
 
-- ❌ More complex to use
-- ❌ Doesn't work well in MV3 service workers
-- ❌ Overkill for our data volumes
+Use WXT for settings and ordinary caches. The rebuildable Mercadona index and product
+labels use a dedicated IndexedDB database in the extension background context.
+Reading an individual record by product ID avoids cloning and rewriting the entire
+cache for every search result. This keeps the cache out of the storage.local
+area, backups and sync. No unlimitedStorage permission is required.
+
+- Store one food index (IDs, slugs and temporary exclusion timestamps, up to 512 KiB) and at most 100 product records
+  (up to 12 KiB each). Limits refer to UTF-8 JSON payloads, excluding database overhead.
+- Refresh the index on first use after 24 hours. On failure keep the last valid
+  index. Fetch expired product details on demand and never present stale labels.
+- Cache image URLs only. Close connections after transactions. Storage failure
+  must leave online lookups usable.
+
+[Chrome extension storage and service workers](https://developer.chrome.com/docs/extensions/develop/concepts/storage-and-cookies)
+
+The packaged classification is refreshed with `node scripts/generate-mercadona-index.mjs`
+using Node 24. It contains only IDs, split by food category. Each daily refresh
+checks up to 12 unclassified IDs, three at a time, with a shared 2.5 s deadline.
+Unverified items stay out of search until a later refresh.
 
 ### localStorage
 

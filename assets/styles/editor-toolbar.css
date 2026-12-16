@@ -105,6 +105,11 @@ body.editor #post-editor.live:not(#mvp-live-editor-wrapper *):has(.editor-meta[m
 	outline: none !important;
 }
 
+.mvp-toolbar-btn.mvp-mercadona-trigger:focus-visible {
+	outline: 2px solid currentColor !important;
+	outline-offset: -3px;
+}
+
 /* Hover - dark background, light icon ("se aclaren") */
 .editor-controls .mvp-toolbar-btn:hover,
 .editor-toolbar .mvp-toolbar-btn:hover,

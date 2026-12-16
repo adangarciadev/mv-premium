@@ -6,6 +6,8 @@ import { MV_STYLES } from './mv-styles' // Import the constant string
 import { SteamGameCard } from './steam-game-card'
 import { GogGameCard } from './gog-game-card'
 import { logger } from '@/lib/logger'
+import { FeatureFlag, useFeatureFlag } from '@/lib/feature-flags'
+import { getPlatformKind } from '@/lib/platform'
 
 interface MVPreviewProps {
 	content: string
@@ -72,6 +74,26 @@ export const MVPreview = forwardRef<HTMLDivElement, MVPreviewProps>(
 				}
 			}
 		}, [])
+
+		// Document observers cannot see the editor's shadow tree. Keep one subscription
+		// across keystrokes while the draft contains Mercadona links.
+		const mercadonaEnabled = useFeatureFlag(FeatureFlag.MercadonaEmbeds)
+		const hasProducts = mercadonaEnabled && content.includes('https://tienda.mercadona.es/product/')
+		useEffect(() => {
+			const body = internalRef.current?.shadowRoot?.getElementById('content-container')
+			if (!body || !hasProducts || getPlatformKind() === 'firefox-android') return
+
+			let cancelled = false
+			let stop: (() => void) | undefined
+			void import('@/features/mercadona-embeds').then(({ watchMercadonaEmbeds }) => {
+				if (!cancelled) stop = watchMercadonaEmbeds(body)
+			}).catch(error => logger.error('Failed to initialize Mercadona preview', error))
+			return () => {
+				cancelled = true
+				// Defer unmounting independent React roots until the current commit finishes.
+				if (stop) queueMicrotask(stop)
+			}
+		}, [hasProducts])
 
 		// 2. Handle Dynamic Styles (Theme, Bold Color, Font Size)
 		useEffect(() => {
@@ -221,19 +243,21 @@ export const MVPreview = forwardRef<HTMLDivElement, MVPreviewProps>(
 
 		// Cleanup on unmount
 		useEffect(() => {
+			const steamRoots = steamRootsRef.current
+			const gogRoots = gogRootsRef.current
 			return () => {
-				steamRootsRef.current.forEach(root => {
+				steamRoots.forEach(root => {
 					try {
 						root.unmount()
 					} catch {}
 				})
-				steamRootsRef.current.clear()
-				gogRootsRef.current.forEach(root => {
+				steamRoots.clear()
+				gogRoots.forEach(root => {
 					try {
 						root.unmount()
 					} catch {}
 				})
-				gogRootsRef.current.clear()
+				gogRoots.clear()
 			}
 		}, [])
 

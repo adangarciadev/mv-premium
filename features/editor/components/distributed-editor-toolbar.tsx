@@ -8,6 +8,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { PollCreatorDialog } from './poll-creator-dialog'
 import { GifPicker } from './toolbar/gif-picker'
 import ChartBar from 'lucide-react/dist/esm/icons/chart-bar'
+import ShoppingBasket from 'lucide-react/dist/esm/icons/shopping-basket'
+import { FeatureFlag, useFeatureFlag } from '@/lib/feature-flags'
 import ReactDOM from 'react-dom'
 import { setStoredTheme } from '../lib/themes'
 import { useUIStore } from '@/store'
@@ -74,6 +76,7 @@ interface DistributedEditorToolbarProps {
  * Manages complex state for multiple groups and renders them via portals into the native DOM.
  */
 export function DistributedEditorToolbar({ textarea, toolbarContainer }: DistributedEditorToolbarProps) {
+	const mercadonaEnabled = useFeatureFlag(FeatureFlag.MercadonaEmbeds)
 	// Dialog states
 	const [showMovieDialog, setShowMovieDialog] = useState(false)
 	const [showMovieReviewDialog, setShowMovieReviewDialog] = useState(false)
@@ -467,6 +470,21 @@ export function DistributedEditorToolbar({ textarea, toolbarContainer }: Distrib
 						<MovieReviewToolbarButton onClick={() => setShowMovieReviewDialog(true)} />
 					)}
 					{featureToggles.gameButtonEnabled && <GameToolbarButton onClick={() => setShowGameDialog(true)} />}
+					{mercadonaEnabled && (
+						<button
+							type="button"
+							className="mvp-toolbar-btn mvp-mercadona-trigger"
+							title="Insertar enlace de Mercadona"
+							aria-label="Insertar enlace de Mercadona"
+							aria-haspopup="dialog"
+							onClick={async () => {
+								const { openMercadonaSearch } = await import('@/features/mercadona-embeds/product-search')
+								openMercadonaSearch(textarea, insertText)
+							}}
+						>
+							<ShoppingBasket className="h-4 w-4" />
+						</button>
+					)}
 				</>,
 				containers.media
 			)}

@@ -105,6 +105,7 @@ export interface Settings {
 	mediaHoverCardsEnabled: boolean
 	steamBundleInlineCardsEnabled: boolean
 	fragranticaEmbedsEnabled: boolean
+	mercadonaEmbedsEnabled: boolean
 	itadSubforumSearchEnabled: boolean
 	itadSubforumSearchJuegosEnabled: boolean
 	itadSubforumSearchHuchaEnabled: boolean

@@ -297,6 +297,12 @@ export const FEATURE_CATALOG: DiscoverFeature[] = [
 		location: 'Enlaces de Fragrantica dentro de los hilos.',
 	},
 	{
+		id: 'mercadona', category: 'media', platform: 'desktop', settingId: 'mercadona-embeds',
+		title: 'Consulta productos de Mercadona',
+		description: 'Busca alimentos y bebidas, consulta su precio orientativo y amplía la etiqueta.',
+		location: 'Cesta del editor y fichas de producto en los hilos.',
+	},
+	{
 		id: 'game-deals', category: 'media', platform: 'desktop', settingId: 'itad-search',
 		title: 'Encuentra ofertas de videojuegos',
 		description: 'Compara precios, tiendas, descuentos y mínimos históricos con IsThereAnyDeal.',
