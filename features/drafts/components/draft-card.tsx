@@ -2,7 +2,7 @@
  * DraftCard - Card component for displaying draft/template items
  * Supports selection and drag & drop
  */
-import { memo, useState } from 'react'
+import { memo, useRef, useState } from 'react'
 import Pencil from 'lucide-react/dist/esm/icons/pencil'
 import Copy from 'lucide-react/dist/esm/icons/copy'
 import Trash2 from 'lucide-react/dist/esm/icons/trash-2'
@@ -71,6 +71,7 @@ export const DraftCard = memo(function DraftCard({
 }: DraftCardProps) {
 	const subforum = ALL_SUBFORUMS.find(s => s.slug === draft.subforum)
 	const isTemplate = draft.type === 'template'
+	const menuTrigger = useRef<HTMLButtonElement>(null)
 
 	// Get category name from the subforum's categories
 	const categoryName =
@@ -143,15 +144,23 @@ export const DraftCard = memo(function DraftCard({
 					<DropdownMenu modal={false}>
 						<DropdownMenuTrigger asChild>
 							<Button
+								ref={menuTrigger}
+								aria-label={isTemplate ? 'Acciones de plantilla' : 'Acciones de borrador'}
 								variant="ghost"
 								size="icon"
-								className="h-7 w-7 shrink-0 opacity-0 group-hover:opacity-100"
+								className="h-7 w-7 shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
 								onClick={e => e.stopPropagation()}
 							>
 								<MoreHorizontal className="h-4 w-4" />
 							</Button>
 						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end">
+						<DropdownMenuContent
+							align="end"
+							onFocusOutside={event => {
+								// The menu lives in a separate shadow root. Refocusing its own trigger isn't a dismissal.
+								if (event.target === menuTrigger.current) event.preventDefault()
+							}}
+						>
 							<DropdownMenuItem onSelect={() => onEdit(draft)}>
 								<Pencil className="h-4 w-4 mr-2" />
 								Editar
