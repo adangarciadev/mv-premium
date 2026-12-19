@@ -301,6 +301,7 @@ export default function OptionsApp() {
 
 							<Route path="/whats-new" element={<WhatsNewView />} />
 							<Route path="/shortcuts" element={<Navigate to="/settings?tab=shortcuts" replace />} />
+							<Route path="*" element={<Navigate to="/" replace />} />
 						</Routes>
 					</div>
 				</main>

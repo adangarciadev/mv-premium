@@ -72,10 +72,11 @@ export function useDraftEditor({ docType, form }: UseDraftEditorOptions): UseDra
 	// Load existing draft if editing
 	useEffect(() => {
 		if (id) {
+			let cancelled = false
 			const loadDraft = async () => {
-				const decodedId = decodeURIComponent(id)
-				const draft = await getDraft(decodedId)
-				if (draft) {
+				const draft = await getDraft(id)
+				if (cancelled) return
+				if (draft && draft.type === docType) {
 					form.setValue('title', draft.title || '')
 					form.setValue('content', draft.content || '')
 					form.setValue('subforum', draft.subforum || 'none')
@@ -83,11 +84,14 @@ export function useDraftEditor({ docType, form }: UseDraftEditorOptions): UseDra
 					form.setValue('folderId', draft.folderId || 'none')
 					form.setValue('trigger', draft.trigger || '')
 				} else {
-					toast.error('Borrador no encontrado')
-					navigate(docType === 'template' ? '/templates' : '/drafts')
+					toast.error(docType === 'template' ? 'Plantilla no encontrada' : 'Borrador no encontrado')
+					navigate(docType === 'template' ? '/templates' : '/drafts', { replace: true })
 				}
 			}
 			void loadDraft()
+			return () => {
+				cancelled = true
+			}
 		}
 	}, [id, navigate, docType, form])
 
@@ -112,8 +116,7 @@ export function useDraftEditor({ docType, form }: UseDraftEditorOptions): UseDra
 				}
 
 				if (isEditing && id) {
-					const decodedId = decodeURIComponent(id)
-					await updateDraft(decodedId, draftData)
+					await updateDraft(id, draftData)
 					setLastSavedAt(new Date())
 					form.reset(form.getValues())
 				}
@@ -151,8 +154,7 @@ export function useDraftEditor({ docType, form }: UseDraftEditorOptions): UseDra
 			}
 
 			if (isEditing && id) {
-				const decodedId = decodeURIComponent(id)
-				await updateDraft(decodedId, draftData)
+				await updateDraft(id, draftData)
 			} else {
 				const newDraft = await createDraft(draftData)
 				const basePath = docType === 'template' ? '/templates' : '/drafts'

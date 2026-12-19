@@ -205,7 +205,7 @@ function DialogContent({
               )}
             >
               <XIcon className="h-4 w-4" />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">Cerrar</span>
             </DialogPrimitive.Close>
           )}
         </DialogPrimitive.Content>

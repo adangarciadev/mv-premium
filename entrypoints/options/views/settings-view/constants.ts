@@ -638,7 +638,13 @@ export function getSettingById(settingId: string | null): SettingSearchItem | nu
 
 function getSettingsUrlParams() {
 	const hashQuery = window.location.hash.includes('?') ? window.location.hash.split('?')[1] : ''
-	return new URLSearchParams(hashQuery || window.location.search)
+	const params = new URLSearchParams(hashQuery || window.location.search)
+	// Older summary dialogs link to the former AI tab.
+	if (params.get('tab') === 'ai') {
+		params.set('tab', 'integrations')
+		if (!params.has('setting')) params.set('setting', 'gemini-api-key')
+	}
+	return params
 }
 
 export function getTabFromUrl(): CategoryId | null {
