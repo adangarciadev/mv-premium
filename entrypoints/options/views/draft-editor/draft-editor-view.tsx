@@ -325,7 +325,7 @@ export function DraftEditorView({ docType = 'draft' }: DraftEditorViewProps) {
 									title={docType === 'template' ? 'Crear nueva plantilla' : 'Crear nuevo borrador'}
 								>
 									<Plus className="h-4 w-4" />
-									<span className="hidden sm:inline">Nuevo</span>
+									<span className="hidden sm:inline">{docType === 'template' ? 'Nueva' : 'Nuevo'}</span>
 								</Button>
 							)}
 

@@ -64,6 +64,10 @@ const routeLabels: Record<string, string> = {
 
 	drafts: 'Borradores',
 	templates: 'Plantillas',
+	'templates/new': 'Nueva plantilla',
+	'templates/edit': 'Editar plantilla',
+	'drafts/new': 'Nuevo borrador',
+	'drafts/edit': 'Editar borrador',
 	'template-editor': 'Plantillas de Fichas',
 	filters: 'Filtros',
 	'muted-posts': 'Palabras silenciadas',
@@ -87,14 +91,17 @@ const routeLabels: Record<string, string> = {
  */
 function DynamicBreadcrumb() {
 	const location = useLocation()
-	const pathSegments = location.pathname.split('/').filter(Boolean)
+	const segments = location.pathname.split('/').filter(Boolean)
+	// The edit action and document ID represent a single page.
+	const pathSegments = (segments[0] === 'templates' || segments[0] === 'drafts') && segments[1] === 'edit'
+		? segments.slice(0, 2)
+		: segments
 
 	// Build breadcrumb items from path segments
 	const breadcrumbItems = pathSegments.map((segment: string, index: number) => {
 		const path = '/' + pathSegments.slice(0, index + 1).join('/')
 		const isLast = index === pathSegments.length - 1
-		// Handle dynamic segments like :id
-		const label = segment.match(/^[0-9a-f-]+$/i) ? 'Editar' : routeLabels[segment] || segment
+		const label = routeLabels[path.slice(1)] ?? routeLabels[segment] ?? segment
 
 		return { path, label, isLast }
 	})
@@ -264,10 +271,12 @@ export default function OptionsApp() {
 							{/* Drafts */}
 							<Route path="/drafts" element={<DraftsView filterType="draft" />} />
 							<Route path="/drafts/new" element={<DraftEditorView docType="draft" />} />
+							<Route path="/drafts/edit" element={<Navigate to="/drafts" replace />} />
 							<Route path="/drafts/edit/:id" element={<DraftEditorView docType="draft" />} />
 							{/* Snippets */}
 							<Route path="/templates" element={<DraftsView filterType="template" />} />
 							<Route path="/templates/new" element={<DraftEditorView docType="template" />} />
+							<Route path="/templates/edit" element={<Navigate to="/templates" replace />} />
 							<Route path="/templates/edit/:id" element={<DraftEditorView docType="template" />} />
 
 							{/* MV Theme */}
