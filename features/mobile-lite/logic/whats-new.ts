@@ -29,6 +29,7 @@ export function isMobileLiteRelevantChange(change: ChangeEntry): change is Mobil
 export function getMobileLiteChangelog(): MobileLiteChangelogEntry[] {
 	return CHANGELOG.map(entry => ({
 		...entry,
+		...entry.mobileLite,
 		changes: entry.changes.filter(isMobileLiteRelevantChange),
 	})).filter(entry => entry.changes.length > 0)
 }

@@ -17,10 +17,89 @@ export interface ChangelogEntry {
 	date: string
 	title: string
 	summary?: string
+	mobileLite?: { title: string; summary?: string }
 	changes: ChangeEntry[]
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+	{
+		version: '3.10.0',
+		date: '2026-12-19',
+		title: 'Mercadona llega a los hilos de Mediavida',
+		summary: 'Pulsa la cesta del editor para buscar alimentos y bebidas de Mercadona. Consulta la etiqueta, elige varios productos y compártelos en un solo mensaje.',
+		mobileLite: {
+			title: 'Nuevos modelos de Gemini para los resúmenes',
+			summary: 'Gemini 3.5 Flash-Lite pasa a ser el modelo predeterminado para resumir hilos.',
+		},
+		changes: [
+			{
+				type: 'feature',
+				description: 'Busca por nombre, marca o referencia. Puedes añadir productos de distintas búsquedas, revisar la selección y quitar los que quieras antes de insertar los enlaces.',
+				category: 'Mercadona',
+				surface: 'desktop',
+			},
+			{
+				type: 'feature',
+				description: 'Consulta el formato, el precio orientativo y el precio por unidad de medida. Cuando estén disponibles, también puedes leer los ingredientes y alérgenos o ampliar la foto de la etiqueta.',
+				category: 'Mercadona',
+				surface: 'desktop',
+			},
+			{
+				type: 'feature',
+				description: 'Los enlaces de Mercadona se muestran como fichas dentro del hilo. Si compartes varios productos seguidos, aparecen juntos para que puedas comparar precios y consultar cada etiqueta sin salir de Mediavida.',
+				category: 'Mercadona',
+				surface: 'desktop',
+			},
+			{
+				type: 'improvement',
+				description: 'La extensión consulta la tienda de Mercadona y guarda las fichas en tu dispositivo durante 24 horas para evitar descargas repetidas. Puedes desactivar «Fichas de Mercadona» en Ajustes → Contenido.',
+				category: 'Mercadona',
+				surface: 'desktop',
+			},
+			{
+				type: 'improvement',
+				description: 'Si seleccionas una dirección web y pulsas «Insertar enlace», el editor rellena el campo URL. Si seleccionas palabras, las usa como texto del enlace. Gracias a Vireca por la sugerencia.',
+				category: 'Editor',
+				surface: 'desktop',
+			},
+			{
+				type: 'improvement',
+				description: 'Puedes elegir entre Gemini 3.5 Flash-Lite y Gemini 4 Hydrogen. Si usabas uno de los modelos anteriores, la extensión cambia automáticamente a Flash-Lite.',
+				category: 'Inteligencia artificial',
+				surface: 'shared',
+			},
+			{
+				type: 'improvement',
+				description: 'Hemos ajustado las instrucciones de los resúmenes para distinguir experiencias personales de recomendaciones y evitar atribuir opiniones a quien solo comparte un enlace.',
+				category: 'Inteligencia artificial',
+				surface: 'shared',
+			},
+			{
+				type: 'fix',
+				description: 'En Firefox, el menú de los tres puntos de plantillas y borradores ya no se cierra al volver el foco al botón que lo abrió.',
+				category: 'Plantillas y borradores',
+				surface: 'desktop',
+			},
+			{
+				type: 'fix',
+				description: 'La barra de navegación muestra en español cuándo estás creando o editando un documento. Si abres un enlace incompleto o el documento ya no existe, vuelves al listado correspondiente.',
+				category: 'Plantillas y borradores',
+				surface: 'desktop',
+			},
+			{
+				type: 'fix',
+				description: 'Los enlaces antiguos de los resúmenes llevan al ajuste de la clave de Gemini. Las rutas desconocidas vuelven a Inicio y hemos traducido los controles que seguían en inglés.',
+				category: 'Dashboard',
+				surface: 'desktop',
+			},
+			{
+				type: 'improvement',
+				description: 'Actualizadas varias dependencias de la extensión para corregir vulnerabilidades de seguridad.',
+				category: 'Seguridad',
+				surface: 'shared',
+			},
+		],
+	},
 	{
 		version: '3.9.1',
 		date: '2026-11-28',

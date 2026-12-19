@@ -21,6 +21,12 @@ describe('Mobile Lite whats new', () => {
 		vi.mocked(storage.watch).mockReturnValue(vi.fn())
 	})
 
+	it('shows the Gemini headline without advertising desktop-only Mercadona cards in 3.10.0', () => {
+		const release = getMobileLiteChangelog().find(entry => entry.version === '3.10.0')
+		expect(release?.title).toContain('Gemini')
+		expect(JSON.stringify(release)).not.toContain('Mercadona')
+	})
+
 	it('returns only Mobile Lite or shared changelog changes', () => {
 		const entries = getMobileLiteChangelog()
 
