@@ -10,12 +10,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
+import { isValidUrl } from '../logic/image-detector'
 
 interface UrlDialogProps {
 	open: boolean
 	onOpenChange: (open: boolean) => void
 	onInsert: (url: string, displayText: string) => void
-	/** Pre-filled display text (e.g., from selection) */
+	/** Selected editor text, which may itself be a URL. */
 	initialDisplayText?: string
 }
 
@@ -26,8 +27,10 @@ export function UrlDialog({ open, onOpenChange, onInsert, initialDisplayText = '
 	// Reset form when dialog opens
 	useEffect(() => {
 		if (open) {
-			setUrl('')
-			setDisplayText(initialDisplayText)
+			const selection = initialDisplayText.trim()
+			const isLink = /^https?:\/\/[^\s]+$/i.test(selection) && isValidUrl(selection)
+			setUrl(isLink ? selection : '')
+			setDisplayText(isLink ? '' : initialDisplayText)
 		}
 	}, [open, initialDisplayText])
 
