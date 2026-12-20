@@ -183,7 +183,6 @@ export async function injectNewThreadButton(): Promise<void> {
 	const existingButton = li.querySelector<HTMLAnchorElement>('a[aria-label="Crear nuevo hilo"]')
 	const button = document.createElement('a')
 	button.href = '#'
-	button.className = 'flink'
 	button.removeAttribute('data-toggle')
 	button.setAttribute('title', 'Nuevo hilo')
 	button.setAttribute('aria-label', 'Crear nuevo hilo')

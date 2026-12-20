@@ -103,10 +103,9 @@ export async function injectDashboardButton(): Promise<void> {
 	if (!avatarItem) return
 
 	// Prefer inserting after "Nuevo hilo" if present (extension or native), else after avatar.
-	// TODO: Keep migration local for now; replace deprecated INJECTION markers incrementally across the codebase.
-	const injectedNewThreadButton = usermenu.querySelector(`[${DOM_MARKERS.DATA_ATTRS.NEW_THREAD_INJECTED}]`)
+	const injectedNewThreadButton = usermenu.querySelector(`li[${DOM_MARKERS.INJECTION.NEW_THREAD}]`)
 	const anyNewThreadLink = usermenu.querySelector('a[title="Nuevo hilo"], a[aria-label="Crear nuevo hilo"]')
-	const insertAfter = injectedNewThreadButton?.parentElement || anyNewThreadLink?.parentElement || avatarItem
+	const insertAfter = injectedNewThreadButton ?? anyNewThreadLink?.closest('li') ?? avatarItem
 
 	// Check if there are unseen changes
 	const hasUnseen = await hasUnseenChanges()
@@ -125,7 +124,7 @@ export async function injectDashboardButton(): Promise<void> {
 	const existingButton = li.querySelector<HTMLAnchorElement>('[data-mvp-dashboard-link]')
 	const button = existingButton ?? document.createElement('a')
 	button.href = getOptionsUrl(hasUnseen ? 'whats-new' : undefined)
-	button.className = 'flink mvp-dashboard-link'
+	button.className = 'mvp-dashboard-link'
 	button.setAttribute('rel', 'noopener noreferrer')
 	button.setAttribute('data-mvp-dashboard-link', 'true')
 	button.setAttribute('aria-label', 'Abrir panel de MVPremium')

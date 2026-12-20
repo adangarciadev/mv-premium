@@ -181,7 +181,6 @@ function createNewThreadPlaceholder(): HTMLLIElement {
 
 	const button = document.createElement('a')
 	button.href = '#'
-	button.className = 'flink'
 	button.setAttribute('title', 'Nuevo hilo')
 	button.setAttribute('aria-label', 'Crear nuevo hilo')
 	button.innerHTML = `
@@ -206,7 +205,8 @@ function createDashboardPlaceholder(): HTMLLIElement {
 
 	const button = document.createElement('a')
 	button.href = browser.runtime.getURL('/options.html')
-	button.className = 'flink mvp-dashboard-link'
+	// Mediavida binds its own flyouts to a.flink before the main script takes over.
+	button.className = 'mvp-dashboard-link'
 	button.setAttribute(DASHBOARD_LINK_ATTR, 'true')
 	button.setAttribute('rel', 'noopener noreferrer')
 	button.setAttribute('aria-label', 'Abrir panel de MVPremium')
