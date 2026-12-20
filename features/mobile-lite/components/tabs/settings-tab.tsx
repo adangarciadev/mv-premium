@@ -472,7 +472,7 @@ export function SettingsTab({
 						<div className="min-w-0">
 							<div className="text-[15px] font-semibold text-[#eef1f6]">Tweets Lite</div>
 							<div id="mvp-mobile-tweets-lite-description" className="mt-0.5 text-xs leading-relaxed text-[#8b95a3]">
-								Tarjetas ligeras de X/Twitter. Recarga el hilo al cambiar este ajuste.
+								Si faltan imágenes o estadísticas, se consulta el ID del tweet público en FxTwitter. Recarga el hilo al cambiar este ajuste.
 							</div>
 						</div>
 					</div>

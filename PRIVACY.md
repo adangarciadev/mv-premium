@@ -1,6 +1,6 @@
 # Política de Privacidad de MV Premium
 
-**Última actualización:** 15 de noviembre de 2026
+**Última actualización:** 20 de diciembre de 2026
 
 Esta política describe cómo la extensión **MV Premium** (ID: `aekifnbjmpmbknechejmeanadooapfek`) recoge, usa, almacena y comparte datos.
 
@@ -23,6 +23,7 @@ MV Premium trata datos en dos grupos:
 - **Funciones de IA**: si usas resúmenes u otras funciones IA, se envía el prompt/contenido que tú dispares a Gemini (Google).
 - **Taberna de Game Dev**: «Entrar como…» comparte tu nick con la taberna de la comunidad como alias de jugador. Al entrar desde el panel, el juego recuerda ese alias en su almacenamiento local. «Abrir sin compartir mi nick» abre el bar sin añadir tu nick de Mediavida.
 - **Búsqueda/consulta de contenido multimedia**: consultas de GIFs, cine/series, anime/manga, juegos o tweets ligeros pueden enviar términos, URLs o parámetros técnicos a GIPHY, TMDB, AniList, Steam, IGDB/Twitch y endpoints públicos de X/Twitter.
+- Con **Tweets Lite** activado, si X muestra un tweet público pero no devuelve sus datos adicionales, la extensión consulta el ID numérico del tweet en FxTwitter para obtener avatares, imágenes y estadísticas. FxTwitter recibe la dirección IP de la conexión. La extensión omite las cookies, la URL del hilo y los datos de tu cuenta de Mediavida.
 
 ## 3. Finalidad del tratamiento
 
@@ -46,7 +47,7 @@ MV Premium **no vende datos**.
 Los datos solo se comparten con terceros cuando es necesario para la función solicitada por el usuario, por ejemplo:
 - ImgBB / freeimage.host (subida de imágenes)
 - Google Gemini (generación IA)
-- GIPHY, TMDB, AniList, Steam, IGDB/Twitch, X/Twitter (consultas de contenido)
+- GIPHY, TMDB, AniList, Steam, IGDB/Twitch, X/Twitter y FxTwitter (consultas de contenido)
 
 Cada proveedor externo aplica sus propias condiciones y política de privacidad sobre los datos que recibe.
 
@@ -89,7 +90,7 @@ https://github.com/adangarciadev/mv-premium
 
 # MV Premium Privacy Policy
 
-**Last updated:** November 15, 2026
+**Last updated:** December 20, 2026
 
 This policy explains how the **MV Premium** extension (ID: `aekifnbjmpmbknechejmeanadooapfek`) collects, uses, stores, and shares data.
 
@@ -112,6 +113,7 @@ MV Premium processes data in two groups:
 - **AI features**: if you use summaries or other AI features, prompted content is sent to Gemini (Google).
 - **Game Dev Tavern**: choosing “Entrar como…” shares your forum nickname with the community tavern as your player name. When you enter through the panel, the game remembers that name in its local storage. “Abrir sin compartir mi nick” opens the bar without adding your Mediavida nickname.
 - **Multimedia/content queries**: GIF, movies/TV, anime/manga, games, or lightweight tweet features may send queries, URLs, or technical parameters to GIPHY, TMDB, AniList, Steam, IGDB/Twitch, and public X/Twitter endpoints.
+- When **Tweets Lite** is enabled and X returns a public post without its extra data, the extension sends the numeric post ID to FxTwitter to retrieve avatars, images and engagement counts. FxTwitter sees the connection's IP address. The extension omits cookies, the forum thread URL and your Mediavida account details.
 
 ## 3. Purpose of processing
 
@@ -135,7 +137,7 @@ MV Premium **does not sell data**.
 Data is only shared with third parties when needed for a user-requested feature, for example:
 - ImgBB / freeimage.host (image upload)
 - Google Gemini (AI generation)
-- GIPHY, TMDB, AniList, Steam, IGDB/Twitch, X/Twitter (content queries)
+- GIPHY, TMDB, AniList, Steam, IGDB/Twitch, X/Twitter and FxTwitter (content queries)
 
 Each third-party provider applies its own terms and privacy policy to the data it receives.
 

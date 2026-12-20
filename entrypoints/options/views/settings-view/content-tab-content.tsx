@@ -113,7 +113,7 @@ export function ContentTabContent({ settingFilter }: { settingFilter?: SettingsC
 				{...rowState('twitter-lite')}
 				icon={<MessageSquare className="h-4 w-4" />}
 				label="Tweets Lite"
-				description="Reemplaza los iframes de X/Twitter por tarjetas ligeras con avatar, texto, imágenes, tweets citados e hilos. Carga más rápido y se ve siempre."
+				description="Muestra tarjetas ligeras de X/Twitter. Si X no facilita los datos de un tweet público, la extensión consulta su ID en FxTwitter para mostrar el avatar, las imágenes y las estadísticas."
 			>
 				<Switch
 					checked={twitterLiteEmbedsEnabled}

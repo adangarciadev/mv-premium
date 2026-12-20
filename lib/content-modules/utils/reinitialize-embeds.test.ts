@@ -475,7 +475,7 @@ describe('reinitializeEmbeds', () => {
 		expect(container.querySelector('.mvp-twitter-lite-card')?.textContent).not.toContain('Ver tweet original')
 	})
 
-	it('should render verification and date metadata when available', async () => {
+	it('shows the avatar, photos, verification, date and four metrics without loading the iframe', async () => {
 		mockSendMessage.mockResolvedValueOnce({
 			success: true,
 			data: {
@@ -485,6 +485,13 @@ describe('reinitializeEmbeds', () => {
 				url: 'https://twitter.com/usuario/status/321',
 				isVerified: true,
 				createdAt: '23 oct 2025, 16:16',
+				authorAvatarUrl: 'https://pbs.twimg.com/profile_images/123/avatar.jpg',
+				hasMedia: true,
+				mediaUrls: ['https://pbs.twimg.com/media/1.jpg', 'https://pbs.twimg.com/media/2.jpg'],
+				replyCount: 0,
+				retweetCount: 4,
+				quoteCount: 2,
+				likeCount: 16,
 			},
 		})
 
@@ -504,6 +511,12 @@ describe('reinitializeEmbeds', () => {
 			expect(card?.textContent).toContain('Mensaje con metadatos')
 		})
 		expect(container.querySelector('.mvp-twitter-lite-card [aria-label="Verified account"]')).toBeTruthy()
+		const avatar = container.querySelector<HTMLElement>('.mvp-twitter-lite-thread-avatar-dot')
+		expect(avatar?.style.backgroundImage).toContain('https://pbs.twimg.com/profile_images/123/avatar.jpg')
+		expect(container.querySelectorAll('.mvp-twitter-lite-media-preview img')).toHaveLength(2)
+		const counts = container.querySelectorAll('.mvp-twitter-lite-metric-value')
+		expect(Array.from(counts, count => count.textContent)).toEqual(['0', '4', '2', '16'])
+		expect(container.querySelector('iframe')).toBeNull()
 	})
 
 	it('should render "Ver tweet" button even when tweet has no media', async () => {
@@ -532,6 +545,31 @@ describe('reinitializeEmbeds', () => {
 			expect(button).toBeTruthy()
 			expect(button?.textContent).toContain('Ver tweet')
 		})
+	})
+
+	it.each(['pic.twitter.com', 'pic.x.com'])('keeps media-only tweets readable when %s has no preview image', async host => {
+		mockSendMessage.mockResolvedValueOnce({
+			success: true,
+			data: {
+				username: 'usuario',
+				displayName: 'Usuario',
+				text: `${host}/abc123`,
+				url: 'https://twitter.com/usuario/status/456',
+				hasMedia: true,
+			},
+		})
+		const container = document.createElement('div')
+		container.innerHTML = `
+			<div data-s9e-mediaembed="twitter">
+				<iframe src="//platform.twitter.com/embed/Tweet.html?id=456"></iframe>
+			</div>
+		`
+
+		replaceTwitterEmbedsWithLite(container)
+
+		await vi.waitFor(() => expect(container.querySelector('.mvp-twitter-lite-media-btn')).toBeTruthy())
+		expect(container.querySelector('.mvp-twitter-lite-content')?.textContent).toContain('contenido multimedia')
+		expect(container.querySelector('iframe')).toBeNull()
 	})
 
 	it('should load original twitter iframe on demand when media is available', async () => {

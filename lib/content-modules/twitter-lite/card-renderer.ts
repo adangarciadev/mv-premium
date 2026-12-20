@@ -227,12 +227,11 @@ function getRelativeLuminance({ r, g, b }: Pick<RgbaColor, 'r' | 'g' | 'b'>): nu
 
 /**
  * Strips Twitter-internal URLs that are rendered as media/quote embeds, not as visible text.
- * - `pic.twitter.com/xxx` — always a media reference
+ * - `pic.twitter.com/xxx` and `pic.x.com/xxx` — media references
  * - Trailing `https://t.co/xxx` — link to quoted tweet or media when those are present
  */
 function cleanTweetDisplayText(text: string, hasMedia: boolean, hasQuote: boolean): string {
-    // Always remove pic.twitter.com references (media placeholders)
-    let cleaned = text.replace(/\s*pic\.twitter\.com\/[A-Za-z0-9]+/g, '')
+    let cleaned = text.replace(/\s*(?:https?:\/\/)?pic\.(?:twitter|x)\.com\/[A-Za-z0-9]+/gi, '')
 
     // Remove trailing t.co links when we know they point to media or a quoted tweet
     if (hasMedia || hasQuote) {
@@ -408,7 +407,9 @@ export function createTwitterLiteCard(data: TwitterLiteCardData, loading = false
 
     // === RENDER LOGIC ===
     const hasQuote = !!data.quotedTweet?.text;
-    const mainDisplayText = cleanTweetDisplayText(data.text, data.hasMedia === true, hasQuote);
+    const hasPreview = data.thumbnailUrl || data.mediaUrls?.length || data.videoThumbnailUrls?.length;
+    const mainDisplayText = cleanTweetDisplayText(data.text, data.hasMedia === true, hasQuote)
+        || (data.hasMedia && !hasPreview && !hasQuote ? 'Abre el tweet para ver el contenido multimedia.' : '');
 
     // Check if this is a reply thread
     if (data.replyTo?.text) {

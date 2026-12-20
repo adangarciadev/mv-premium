@@ -8,6 +8,7 @@ import { storage } from '#imports'
 import { logger } from '@/lib/logger'
 import { fetchSteamBundleDetails, fetchSteamGameDetails, searchSteamApps } from '@/services/api/steam'
 import { fetchGogGameDetails } from '@/services/api/gog'
+import { fetchFxTwitterMetadata } from '@/services/api/fxtwitter'
 import { searchGooglePlayApp, searchItunesApp } from '@/services/api/mobile-stores'
 import {
 	onMessage,
@@ -36,7 +37,7 @@ const TMDB_BASE_URL = API_URLS.TMDB_BASE
 const GIPHY_API_KEY = import.meta.env.VITE_GIPHY_API_KEY || ''
 const GIPHY_BASE_URL = API_URLS.GIPHY
 const GIPHY_PAGE_SIZE = 18
-const TWITTER_OEMBED_URL = 'https://publish.twitter.com/oembed'
+const TWITTER_OEMBED_URL = 'https://publish.x.com/oembed'
 const TWITTER_SYNDICATION_URL = 'https://cdn.syndication.twimg.com/tweet-result'
 const ANILIST_GRAPHQL_URL = 'https://graphql.anilist.co'
 const ANILIST_IMAGE_HOST = 's4.anilist.co'
@@ -256,7 +257,7 @@ function extractTweetLiteDataFromOEmbed(payload: Record<string, unknown>, fallba
 	const usernameMatch = authorUrl.match(/(?:twitter\.com|x\.com)\/([A-Za-z0-9_]+)/i)
 	const username = usernameMatch?.[1] || ''
 	const displayName = authorName || (username ? `@${username}` : 'Tweet')
-	const hasPicLink = /pic\.twitter\.com\/[A-Za-z0-9]+/i.test(html) || /pic\.twitter\.com\/[A-Za-z0-9]+/i.test(text)
+	const hasPicLink = /pic\.(?:twitter|x)\.com\/[A-Za-z0-9]+/i.test(html)
 	const hasMedia = !!thumbnailUrl || hasPicLink || type === 'photo'
 
 	if (!text) return null
@@ -674,31 +675,18 @@ function extractTweetLiteDataFromSyndication(payload: Record<string, unknown>, f
 	}
 }
 
-async function fetchSyndicationTweetById(statusId: string): Promise<Record<string, unknown> | null> {
-	const trimmedId = statusId.trim()
-	if (!trimmedId) return null
-
-	const fetchPayload = async (useToken: boolean): Promise<Record<string, unknown> | null> => {
-		const endpoint = new URL(TWITTER_SYNDICATION_URL)
-		endpoint.searchParams.set('id', trimmedId)
-		endpoint.searchParams.set('lang', 'en')
-
-		if (useToken) {
-			const token = buildSyndicationToken(trimmedId)
-			if (token) endpoint.searchParams.set('token', token)
-		}
-
-		return fetchRecordWithTimeout(endpoint.toString(), {
-			headers: { Accept: 'application/json' },
-		})
+async function fetchSyndicationTweetById(statusId: string, useToken = true): Promise<Record<string, unknown> | null> {
+	const endpoint = new URL(TWITTER_SYNDICATION_URL)
+	endpoint.searchParams.set('id', statusId)
+	endpoint.searchParams.set('lang', 'en')
+	if (useToken) {
+		const token = buildSyndicationToken(statusId)
+		if (token) endpoint.searchParams.set('token', token)
 	}
 
-	// Newer X deployments often require a deterministic token.
-	const withToken = await fetchPayload(true)
-	if (withToken) return withToken
-
-	// Keep a fallback for environments where tokenless requests still work.
-	return fetchPayload(false)
+	return fetchRecordWithTimeout(endpoint.toString(), {
+		headers: { Accept: 'application/json' },
+	})
 }
 
 async function requestGiphy(
@@ -1091,14 +1079,9 @@ export function setupMvUserAvatarHandler(): void {
  */
 function enrichWithSyndicationData(
 	tweetData: TweetLiteData,
-	syndicationPayload: Record<string, unknown> | null,
-	normalizedUrl: string
+	syndicationData: TweetLiteData,
+	quotedRaw: unknown
 ): void {
-	const syndicationData = syndicationPayload
-		? extractTweetLiteDataFromSyndication(syndicationPayload, normalizedUrl)
-		: null
-	if (!syndicationData) return
-
 	tweetData.isVerified = syndicationData.isVerified
 	tweetData.verifiedType = syndicationData.verifiedType
 	tweetData.createdAt = syndicationData.createdAt
@@ -1119,7 +1102,6 @@ function enrichWithSyndicationData(
 	}
 
 	// Extract quoted tweet from syndication
-	const quotedRaw = syndicationPayload?.quoted_tweet
 	if (isRecord(quotedRaw)) {
 		const quotedData = extractTweetLiteDataFromSyndication(quotedRaw, '')
 		if (quotedData?.text) {
@@ -1137,6 +1119,35 @@ function enrichWithSyndicationData(
 			}
 		}
 	}
+}
+
+async function loadTweetLiteData(tweetUrl: string, statusId: string) {
+	const [payload, primary] = await Promise.all([
+		fetchTwitterOEmbedPayload(tweetUrl, { hideThread: true }),
+		fetchSyndicationTweetById(statusId),
+	])
+	const oEmbedData = payload ? extractTweetLiteDataFromOEmbed(payload, tweetUrl) : null
+	// Retain the tokenless X fallback for tweets that would otherwise have no content.
+	const syndicationPayload = primary ?? (oEmbedData ? null : await fetchSyndicationTweetById(statusId, false))
+	const syndicationData = syndicationPayload ? extractTweetLiteDataFromSyndication(syndicationPayload, tweetUrl) : null
+	const tweetData = oEmbedData ?? syndicationData
+	if (!tweetData) return null
+
+	let isStandalone = false
+	if (syndicationData) {
+		enrichWithSyndicationData(tweetData, syndicationData, syndicationPayload?.quoted_tweet)
+	} else if (oEmbedData && !syndicationPayload) {
+		// Only send the ID of an X-confirmed public tweet. Respect X tombstones.
+		const extra = await fetchFxTwitterMetadata(statusId, oEmbedData.username)
+		if (extra) {
+			const { createdAt, isStandalone: standalone, ...metadata } = extra
+			isStandalone = standalone
+			Object.assign(tweetData, metadata)
+			tweetData.createdAt = formatTweetDateLabel(createdAt ?? '')
+			if (extra.mediaUrls.length || extra.hasVideo) tweetData.hasMedia = true
+		}
+	}
+	return { tweetData, payload, syndicationPayload, isStandalone }
 }
 
 /**
@@ -1163,29 +1174,20 @@ async function resolveReplyContext(
 		replyTargetUrl = extractReplyTargetUrlFromOEmbedHtml(threadHtml, normalizedTweetUrl)
 	}
 
-	// Strategy 1b: fetch the parent tweet via oEmbed + syndication (for rich metadata)
+	// Resolve one parent without recursively walking the thread.
 	if (replyTargetUrl) {
 		const replyStatusId = extractStatusId(replyTargetUrl)
-		const [replyPayload, replySyndicationPayload] = await Promise.all([
-			fetchTwitterOEmbedPayload(replyTargetUrl, { hideThread: true }),
-			replyStatusId ? fetchSyndicationTweetById(replyStatusId) : Promise.resolve(null),
-		])
-		const replyData = replyPayload ? extractTweetLiteDataFromOEmbed(replyPayload, replyTargetUrl) : null
+		const replyData = replyStatusId ? (await loadTweetLiteData(replyTargetUrl, replyStatusId))?.tweetData : null
 		if (replyData && replyData.text !== tweetData.text) {
-			// Enrich with syndication metadata (avatar, verified, date)
-			const replySyndication = replySyndicationPayload
-				? extractTweetLiteDataFromSyndication(replySyndicationPayload, replyTargetUrl)
-				: null
-
 			tweetData.replyTo = {
-				username: replySyndication?.username || replyData.username,
-				displayName: replySyndication?.displayName || replyData.displayName,
+				username: replyData.username,
+				displayName: replyData.displayName,
 				text: replyData.text,
 				url: replyData.url,
-				isVerified: replySyndication?.isVerified,
-				verifiedType: replySyndication?.verifiedType,
-				createdAt: replySyndication?.createdAt,
-				authorAvatarUrl: replySyndication?.authorAvatarUrl,
+				isVerified: replyData.isVerified,
+				verifiedType: replyData.verifiedType,
+				createdAt: replyData.createdAt,
+				authorAvatarUrl: replyData.authorAvatarUrl,
 			}
 		}
 	}
@@ -1259,27 +1261,20 @@ export function setupTwitterLiteHandler(): void {
 			}
 
 			const normalizedTweetUrl = normalizeTweetUrl(tweetUrl)
-			const hasStatusPath = !!normalizedTweetUrl && /\/status\/\d+/i.test(normalizedTweetUrl)
-			if (!normalizedTweetUrl || !hasStatusPath) {
+			const statusId = normalizedTweetUrl && extractStatusId(normalizedTweetUrl)
+			if (!normalizedTweetUrl || !statusId) {
 				return { success: false, error: 'Invalid tweet URL' }
 			}
 
-			// Fetch oEmbed and syndication in parallel — they are independent
-			const statusId = extractStatusId(normalizedTweetUrl)
-			const [payload, syndicationPayload] = await Promise.all([
-				fetchTwitterOEmbedPayload(normalizedTweetUrl, { hideThread: true }),
-				statusId ? fetchSyndicationTweetById(statusId) : Promise.resolve(null),
-			])
-
-			const tweetData =
-				(payload ? extractTweetLiteDataFromOEmbed(payload, normalizedTweetUrl) : null) ||
-				(syndicationPayload ? extractTweetLiteDataFromSyndication(syndicationPayload, normalizedTweetUrl) : null)
-			if (!tweetData) {
+			const result = await loadTweetLiteData(normalizedTweetUrl, statusId)
+			if (!result) {
 				return { success: false, error: 'Tweet content unavailable' }
 			}
 
-			enrichWithSyndicationData(tweetData, syndicationPayload, normalizedTweetUrl)
-			await resolveReplyContext(tweetData, payload, syndicationPayload, normalizedTweetUrl, statusId)
+			const { tweetData, payload, syndicationPayload, isStandalone } = result
+			if (!isStandalone) {
+				await resolveReplyContext(tweetData, payload, syndicationPayload, normalizedTweetUrl, statusId)
+			}
 
 			return { success: true, data: tweetData }
 		} catch (error) {

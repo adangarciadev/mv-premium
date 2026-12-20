@@ -130,7 +130,7 @@ describe('thread-preview', () => {
 
 	afterEach(() => {
 		cleanupThreadPreview()
-		vi.unstubAllGlobals()
+		vi.restoreAllMocks()
 	})
 
 	it('extracts the main title link from a forum row', () => {
@@ -467,7 +467,7 @@ describe('thread-preview', () => {
 			success: true,
 			html: createThreadHtml('<p>Contenido largo.</p>'),
 		})
-		vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+		vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => {
 			return window.setTimeout(() => {
 				const body = document.querySelector<HTMLElement>('.mvp-thread-preview-body')
 				if (body) {
