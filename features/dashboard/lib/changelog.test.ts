@@ -2,6 +2,8 @@
  * Tests for Dashboard Changelog utilities
  */
 import { describe, it, expect } from 'vitest'
+import packageJson from '@/package.json'
+import * as changelog from './changelog'
 
 // Re-define types for testing
 interface ChangeEntry {
@@ -75,6 +77,10 @@ function compareVersions(v1: string, v2: string): number {
 }
 
 describe('dashboard changelog', () => {
+	it('shows the packaged extension version as the latest release', () => {
+		expect(changelog.getLatestVersion()).toBe(packageJson.version)
+	})
+
 	describe('ChangeEntry interface', () => {
 		it('should support feature type', () => {
 			const entry: ChangeEntry = {

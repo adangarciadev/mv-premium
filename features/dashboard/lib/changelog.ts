@@ -3,8 +3,6 @@
  * This data is used to inform users about updates via the dashboard and badges.
  */
 
-import { browser } from '#imports'
-
 export interface ChangeEntry {
 	type: 'feature' | 'fix' | 'improvement'
 	description: string
@@ -22,6 +20,29 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+	{
+		version: '3.10.1',
+		date: '2026-12-20',
+		title: 'Correcciones en Tweets Lite y en el acceso al panel desde Firefox',
+		summary: 'Los tuits que aparecían en blanco o solo con texto vuelven a verse en los hilos.',
+		mobileLite: {
+			title: 'Vuelven las imágenes y las estadísticas a Tweets Lite',
+		},
+		changes: [
+			{
+				type: 'fix',
+				description: 'Si X solo devuelve el texto de un tuit público, Tweets Lite consulta su identificador en FxTwitter para recuperar el avatar, las imágenes y las estadísticas.',
+				category: 'Tweets Lite',
+				surface: 'shared',
+			},
+			{
+				type: 'fix',
+				description: 'En Firefox, al pulsar el icono de MV Premium se abre el panel sin que aparezca el menú vacío de Mediavida con el título «undefined».',
+				category: 'Navegación',
+				surface: 'desktop',
+			},
+		],
+	},
 	{
 		version: '3.10.0',
 		date: '2026-12-19',

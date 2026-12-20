@@ -21,6 +21,13 @@ describe('Mobile Lite whats new', () => {
 		vi.mocked(storage.watch).mockReturnValue(vi.fn())
 	})
 
+	it('shows only the Tweets Lite fix on mobile in 3.10.1', () => {
+		const release = getMobileLiteChangelog().find(entry => entry.version === '3.10.1')
+		expect(release?.title).toContain('Tweets Lite')
+		expect(release?.changes).toMatchObject([{ type: 'fix', category: 'Tweets Lite' }])
+		expect(release?.summary).not.toContain('panel')
+	})
+
 	it('shows the Gemini headline without advertising desktop-only Mercadona cards in 3.10.0', () => {
 		const release = getMobileLiteChangelog().find(entry => entry.version === '3.10.0')
 		expect(release?.title).toContain('Gemini')

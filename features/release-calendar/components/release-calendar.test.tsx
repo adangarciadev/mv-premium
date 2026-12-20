@@ -21,6 +21,7 @@ const settingsStoreMock = vi.hoisted(() => {
 })
 
 vi.mock('@/services/api/igdb', () => ({
+	IGDB_MOBILE_PLATFORM_IDS: [34, 39],
 	hasIgdbCredentials: vi.fn(() => Promise.resolve(true)),
 	getUpcomingGameReleases: (...args: unknown[]) => getUpcomingGameReleasesMock(...args),
 	getGameTemplateString: vi.fn(),
