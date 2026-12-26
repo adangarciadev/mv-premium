@@ -10,6 +10,7 @@ import { ShadowWrapper } from '@/components/shadow-wrapper'
 import { DOM_MARKERS, FEATURE_IDS, MV_SELECTORS } from '@/constants'
 import { mountFeatureWithBoundary, unmountFeature } from '@/lib/content-modules/utils/react-helpers'
 import { extractSteamBundleId, isSteamBundleUrl } from '@/services/api/steam'
+import { ServiceAccessGate } from '@/components/service-access'
 import { SteamBundleInlineCard } from '../components/steam-bundle-inline-card'
 
 const INJECTED_ATTR = DOM_MARKERS.DATA_ATTRS.STEAM_BUNDLE_CARD
@@ -71,7 +72,16 @@ function mountInlineCard(link: HTMLAnchorElement, bundleId: number): void {
 		featureId,
 		container,
 		<ShadowWrapper>
-			<SteamBundleInlineCard bundleId={bundleId} url={link.href} />
+			<ServiceAccessGate
+				service="steam"
+				fallback={
+					<a href={link.href} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+						{link.textContent?.trim() || link.href}
+					</a>
+				}
+			>
+				<SteamBundleInlineCard bundleId={bundleId} url={link.href} />
+			</ServiceAccessGate>
 		</ShadowWrapper>,
 		'Tarjeta Bundle Steam'
 	)

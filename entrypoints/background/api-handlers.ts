@@ -879,7 +879,8 @@ export function setupTmdbRequestHandler(): void {
 			throw new Error('Invalid movie review image URL')
 		}
 
-		const response = await fetch(url)
+		// TMDB only sends CORS headers when asked with an Origin, so a copy cached by an <img> would fail.
+		const response = await fetch(url, { cache: 'no-store' })
 		if (!response.ok) throw new Error(`TMDB image request failed: ${response.status}`)
 		const contentType = response.headers.get('content-type') || 'image/jpeg'
 		if (!contentType.startsWith('image/')) throw new Error('TMDB response is not an image')

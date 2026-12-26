@@ -3,6 +3,7 @@ import { useRef, useEffect, forwardRef } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { parseBBCode } from './parser'
 import { MV_STYLES } from './mv-styles' // Import the constant string
+import { ServiceAccessGate } from '@/components/service-access'
 import { SteamGameCard } from './steam-game-card'
 import { GogGameCard } from './gog-game-card'
 import { logger } from '@/lib/logger'
@@ -207,7 +208,18 @@ export const MVPreview = forwardRef<HTMLDivElement, MVPreviewProps>(
 
 						try {
 							const root = createRoot(placeholder)
-							root.render(<SteamGameCard appId={appId} useDirectFetch={useDirectFetch} />)
+							root.render(
+								<ServiceAccessGate
+									service="steam"
+									fallback={
+										<a href={`https://store.steampowered.com/app/${appId}`} target="_blank" rel="noopener noreferrer">
+											Ver en Steam
+										</a>
+									}
+								>
+									<SteamGameCard appId={appId} useDirectFetch={useDirectFetch} />
+								</ServiceAccessGate>
+							)
 							steamRootsRef.current.set(key, root)
 						} catch (e) {
 							logger.error('Failed to hydrate Steam embed:', e)
@@ -223,7 +235,18 @@ export const MVPreview = forwardRef<HTMLDivElement, MVPreviewProps>(
 						const key = `gog-${slug}-${Date.now()}-${Math.random()}`
 						try {
 							const root = createRoot(placeholder)
-							root.render(<GogGameCard slug={slug} useDirectFetch={useDirectFetch} />)
+							root.render(
+								<ServiceAccessGate
+									service="gog"
+									fallback={
+										<a href={`https://www.gog.com/game/${encodeURIComponent(slug)}`} target="_blank" rel="noopener noreferrer">
+											Ver en GOG
+										</a>
+									}
+								>
+									<GogGameCard slug={slug} useDirectFetch={useDirectFetch} />
+								</ServiceAccessGate>
+							)
 							gogRootsRef.current.set(key, root)
 						} catch (error) {
 							logger.error('Failed to hydrate GOG embed:', error)

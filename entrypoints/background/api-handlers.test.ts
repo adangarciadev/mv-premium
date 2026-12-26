@@ -128,8 +128,11 @@ describe('setupTwitterLiteHandler', () => {
 		const policy = manifest?.content_security_policy
 		const csp = typeof policy === 'string' ? policy : policy?.extension_pages
 
+		const optional = manifest?.optional_host_permissions ?? manifest?.optional_permissions
+		expect(optional).toContain('https://publish.x.com/*')
+		expect(optional).toContain('https://cdn.syndication.twimg.com/*')
+		// FxTwitter allows any origin, so it needs no permission.
 		for (const origin of ['https://publish.x.com', 'https://cdn.syndication.twimg.com', 'https://api.fxtwitter.com']) {
-			expect(manifest?.host_permissions).toContain(origin + '/*')
 			expect(csp?.match(/connect-src\s+([^;]+)/)?.[1].split(/\s+/)).toContain(origin)
 		}
 	})

@@ -55,6 +55,7 @@ import {
 import type { MediaTemplateInsertMeta } from '@/components/media-search-dialog'
 
 // Dialog components
+import { ensureServiceAccess } from '@/lib/service-access'
 import { MovieTemplateDialog } from '@/features/cine/components/movie-template-dialog'
 import { MovieReviewDialog } from '@/features/cine/components/movie-review-dialog'
 import { GameTemplateDialog } from '@/features/games/components/game-template-dialog'
@@ -478,6 +479,7 @@ export function DistributedEditorToolbar({ textarea, toolbarContainer }: Distrib
 							aria-label="Insertar enlace de Mercadona"
 							aria-haspopup="dialog"
 							onClick={async () => {
+								if (!(await ensureServiceAccess('mercadona'))) return
 								const { openMercadonaSearch } = await import('@/features/mercadona-embeds/product-search')
 								openMercadonaSearch(textarea, insertText)
 							}}

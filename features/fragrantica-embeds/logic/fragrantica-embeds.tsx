@@ -2,6 +2,7 @@ import { ShadowWrapper } from '@/components/shadow-wrapper'
 import { FEATURE_IDS } from '@/constants'
 import { mountFeatureWithBoundary, unmountFeature } from '@/lib/content-modules/utils/react-helpers'
 import { normalizeFragranticaPerfumeUrl } from '@/services/api/fragrantica'
+import { ServiceAccessGate } from '@/components/service-access'
 import { FragranticaCard } from '../components/fragrantica-card'
 
 const SOURCE_LINK_CLASS = 'mvp-fragrantica-source-link'
@@ -175,7 +176,9 @@ function mountCard(link: HTMLAnchorElement, url: string): void {
 		featureId,
 		container,
 		<ShadowWrapper>
-			<FragranticaCard url={url} />
+			<ServiceAccessGate service="fragrantica">
+				<FragranticaCard url={url} />
+			</ServiceAccessGate>
 		</ShadowWrapper>,
 		'Ficha de Fragrantica'
 	)

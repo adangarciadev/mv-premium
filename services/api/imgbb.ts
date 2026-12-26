@@ -13,6 +13,8 @@
  */
 import { logger } from '@/lib/logger'
 import { sendMessage, type UploadPayload, type UploadResult } from '@/lib/messaging'
+import { ensureServiceAccess } from '@/lib/service-access'
+import { getUploadErrorUserMessage } from '@/lib/upload-errors'
 import { getSettings } from '@/store/settings-store'
 import { browser } from 'wxt/browser'
 
@@ -147,6 +149,15 @@ export async function uploadImage(file: File | Blob): Promise<UploadResult> {
 
 			logger.debug('Uploading image with configured ImgBB API key')
 			return await sendUploadMessage('imgbb', payload)
+		}
+
+		if (!(await ensureServiceAccess('images'))) {
+			return {
+				success: false,
+				error: getUploadErrorUserMessage('permission_required', 'freeimage'),
+				errorCode: 'permission_required',
+				provider: 'freeimage',
+			}
 		}
 
 		logger.debug('Uploading image with freeimage.host because ImgBB is not configured')

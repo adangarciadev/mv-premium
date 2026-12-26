@@ -49,6 +49,10 @@ const ERROR_MESSAGES: Record<
     description:
       "Configura tu clave de football-data.org en los ajustes de la extensión.",
   },
+  "no-permission": {
+    title: "Falta permitir la conexión",
+    description: "Activa football-data.org desde el calendario para ver la tabla.",
+  },
   "not-in-plan": {
     title: "Tu plan no incluye la clasificación",
     description:

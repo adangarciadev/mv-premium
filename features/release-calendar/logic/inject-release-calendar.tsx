@@ -1,3 +1,4 @@
+import { ServiceAccessGate } from '@/components/service-access'
 import { ShadowWrapper } from '@/components/shadow-wrapper'
 import { DOM_MARKERS, FEATURE_IDS } from '@/constants'
 import { isFeatureMounted, mountFeatureWithBoundary, unmountFeature } from '@/lib/content-modules/utils/react-helpers'
@@ -57,7 +58,8 @@ export function injectReleaseCalendar(): void {
 
 	const container = document.createElement('div')
 	container.id = calendarTarget.domId
-	container.style.cssText = 'display: block; margin-bottom: 10px;'
+	// The spacing goes inside, so that nothing is left once the offer to activate it is hidden.
+	container.style.cssText = 'display: block;'
 
 	target.insertBefore(container, target.firstChild)
 
@@ -65,7 +67,11 @@ export function injectReleaseCalendar(): void {
 		calendarTarget.featureId,
 		container,
 		<ShadowWrapper>
-			<ReleaseCalendar variant={calendarTarget.variant} />
+			<ServiceAccessGate service="games" banner>
+				<div className="mb-2.5">
+					<ReleaseCalendar variant={calendarTarget.variant} />
+				</div>
+			</ServiceAccessGate>
 		</ShadowWrapper>,
 		'Calendario de lanzamientos'
 	)

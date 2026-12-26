@@ -6,12 +6,14 @@ vi.mock('@/lib/messaging', () => ({
 	sendMessage: mockSendMessage,
 }))
 
+import { storage } from '#imports'
 import { initFragranticaEmbeds, cleanupFragranticaEmbeds } from './fragrantica-embeds'
 
 describe('fragrantica embeds', () => {
 	beforeEach(() => {
 		document.body.innerHTML = ''
 		mockSendMessage.mockReset()
+		void storage.setItem('local:mvp-service-access', ['fragrantica'])
 		cleanupFragranticaEmbeds()
 	})
 

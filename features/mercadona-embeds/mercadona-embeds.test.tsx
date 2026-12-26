@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react'
+import { storage } from '#imports'
 import { MVPreview } from '@/components/preview-system/mv-preview'
 import { useTextInsertion } from '@/features/editor/hooks/use-text-insertion'
 import { openMercadonaSearch } from './product-search'
@@ -36,6 +37,7 @@ const product = {
 }
 
 beforeEach(() => {
+	void storage.setItem('local:mvp-service-access', ['mercadona'])
 	vi.stubGlobal('IntersectionObserver', undefined)
 	HTMLDialogElement.prototype.showModal = function () { this.open = true }
 	HTMLDialogElement.prototype.close = function () {

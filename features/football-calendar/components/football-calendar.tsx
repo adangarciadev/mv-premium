@@ -10,6 +10,7 @@ import Loader2 from 'lucide-react/dist/esm/icons/loader-2'
 import RefreshCw from 'lucide-react/dist/esm/icons/refresh-cw'
 import Star from 'lucide-react/dist/esm/icons/star'
 import Trophy from 'lucide-react/dist/esm/icons/trophy'
+import { ServiceAccessPrompt, useGrantedServices } from '@/components/service-access'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { logger } from '@/lib/logger'
@@ -160,7 +161,7 @@ function ErrorState({
 	reason,
 	onRetry,
 }: {
-	reason: Exclude<FootballErrorReason, 'no-key'>
+	reason: Exclude<FootballErrorReason, 'no-key' | 'no-permission'>
 	onRetry: () => void
 }) {
 	const content = {
@@ -488,17 +489,27 @@ export function FootballCalendar() {
 		return () => clearInterval(intervalId)
 	}, [competition, watchesMatchday, refreshMatches])
 
-	const handleRetry = () => {
+	const handleRetry = useCallback(() => {
 		setCompetitionStates(previous => ({
 			...previous,
 			[competition]: { loading: true, matches: null, error: null },
 		}))
-	}
+	}, [competition])
+
+	const needsPermission = currentState.error === 'no-permission'
+	const hasPermission = useGrantedServices()?.includes('football') === true
+	useEffect(() => {
+		if (needsPermission && hasPermission) handleRetry()
+	}, [needsPermission, hasPermission, handleRetry])
 
 	const content = currentState.loading ? (
 		<CalendarSkeleton />
 	) : currentState.error === 'no-key' ? (
 		<NoKeyState />
+	) : currentState.error === 'no-permission' ? (
+		<div className="px-3">
+			<ServiceAccessPrompt service="football" />
+		</div>
 	) : currentState.error ? (
 		<ErrorState reason={currentState.error} onRetry={handleRetry} />
 	) : currentState.matches?.length === 0 ? (

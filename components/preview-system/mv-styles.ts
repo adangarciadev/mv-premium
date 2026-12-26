@@ -787,6 +787,55 @@ ul ul, ol ul, ul ol {
     font-size: 18px;
 }
 
+/* Offer to activate a store card. The preview's shadow root has no Tailwind. */
+.mvp-service-access {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    max-width: 640px;
+    margin: 8px 0;
+    padding: 12px 16px;
+    border: 1px solid #3d5a73;
+    border-radius: 6px;
+    background: #1b2838;
+    color: #c7d5e0;
+    font-size: 13px;
+}
+
+.mvp-service-access > div:first-child {
+    flex: 1 1 240px;
+}
+
+.mvp-service-access p {
+    margin: 0;
+}
+
+.mvp-service-access p:first-child {
+    font-weight: 600;
+}
+
+.mvp-service-access button {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.mvp-service-access button:last-child {
+    background: #2a6f97;
+    color: #fff;
+}
+
+.mvp-service-access button:focus-visible {
+    outline: 2px solid #67c1f5;
+    outline-offset: 2px;
+}
+
 /* Placeholder Container */
 .steam-embed-placeholder {
     margin: 10px 0;

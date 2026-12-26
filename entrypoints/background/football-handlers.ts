@@ -8,6 +8,7 @@
 import { storage } from '#imports'
 import { STORAGE_KEYS } from '@/constants'
 import { logger } from '@/lib/logger'
+import { hasServiceAccess } from '@/lib/service-access'
 import { onMessage, type FootballDataResult, type FootballStandingsResult } from '@/lib/messaging'
 
 // =============================================================================
@@ -90,6 +91,10 @@ export function setupFootballHandlers(): void {
 				return createFailureResult('no-key')
 			}
 
+			if (!(await hasServiceAccess('football'))) {
+				return createFailureResult('no-permission')
+			}
+
 			if (!isFootballCompetition(data.competition)) {
 				logger.warn('Rejected football data request with invalid competition', data.competition)
 				return createFailureResult('network')
@@ -135,6 +140,10 @@ export function setupFootballHandlers(): void {
 			const apiKey = await getConfiguredFootballDataApiKey()
 			if (!apiKey) {
 				return createStandingsFailure('no-key')
+			}
+
+			if (!(await hasServiceAccess('football'))) {
+				return createStandingsFailure('no-permission')
 			}
 
 			if (!isFootballCompetition(data.competition)) {

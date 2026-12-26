@@ -12,6 +12,7 @@
  * - Frontend: Import `sendMessage` to call background functions
  */
 import { defineExtensionMessaging } from '@webext-core/messaging'
+import type { ServiceId } from '@/constants/optional-services'
 import type { OpenUnreadFavoritesPayload, OpenUnreadFavoritesResult } from '@/features/favorites/logic/unread-favorites'
 import type { DraftMutation, DraftMutationResult } from '@/features/drafts/storage/mutations'
 import type { DraftsData } from '@/features/drafts/storage/types'
@@ -77,12 +78,12 @@ export interface GeminiConnectionResult {
 
 export type FootballDataResult =
 	| { ok: true; payload: unknown; requestsRemaining: number | null }
-	| { ok: false; reason: 'no-key' | 'invalid-key' | 'quota-exceeded' | 'network' }
+	| { ok: false; reason: 'no-key' | 'no-permission' | 'invalid-key' | 'quota-exceeded' | 'network' }
 
 /** Standings can also be rejected because the plan does not include the resource. */
 export type FootballStandingsResult =
 	| { ok: true; payload: unknown; requestsRemaining: number | null }
-	| { ok: false; reason: 'no-key' | 'invalid-key' | 'quota-exceeded' | 'network' | 'not-in-plan' }
+	| { ok: false; reason: 'no-key' | 'no-permission' | 'invalid-key' | 'quota-exceeded' | 'network' | 'not-in-plan' }
 
 export interface TweetLiteData {
 	username: string
@@ -416,6 +417,11 @@ interface ProtocolMap {
 	fetchFragranticaFragrance: (data: { url: string }) => FragranticaFragranceResult
 	fetchMercadonaProduct: (data: { id: string }) => MercadonaProduct | null
 	getMercadonaCatalog: () => CatalogItem[]
+
+	/** Re-reads the browser's permissions and returns the services that are allowed. */
+	syncServiceAccess: () => ServiceId[]
+	/** Asks for one service's permission: in the browser's own dialog when `direct` and possible, else in our window. */
+	openServicePermission: (data: { service: ServiceId; direct: boolean }) => void
 }
 
 // =============================================================================

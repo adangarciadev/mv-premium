@@ -79,7 +79,7 @@ export type FootballStandingsFetchResult =
 
 export type FootballFetchResult =
 	| { ok: true; matches: FootballMatch[] }
-	| { ok: false; reason: 'no-key' | 'invalid-key' | 'quota-exceeded' | 'network' }
+	| { ok: false; reason: 'no-key' | 'no-permission' | 'invalid-key' | 'quota-exceeded' | 'network' }
 
 // =============================================================================
 // Constants

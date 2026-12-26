@@ -82,6 +82,14 @@ export const SETTINGS_SEARCH_INDEX: SettingSearchItem[] = [
 		isEnabled: settings => Boolean(settings.footballDataApiKey),
 	},
 	{
+		id: 'connections',
+		category: 'integrations',
+		section: 'Servicios externos',
+		label: 'Conexiones opcionales',
+		description: 'Consulta, permite o retira el acceso a cada servicio externo.',
+		keywords: ['permisos', 'privacidad', 'conexiones', 'steam', 'gog', 'mercadona', 'fragrantica', 'twitter', 'igdb'],
+	},
+	{
 		id: 'new-homepage',
 		category: 'features',
 		section: 'Navegación',

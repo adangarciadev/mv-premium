@@ -33,6 +33,7 @@ import { setupFavoritesHandlers } from './favorites-handlers'
 import { setupIgdbHandlers } from './igdb-handlers'
 import { setupItadHandlers } from './itad-handlers'
 import { setupFootballHandlers } from './football-handlers'
+import { setupServiceAccessHandlers } from './service-access-handlers'
 import { highlightCode } from './prism-highlighter'
 import { setupTwitterLiteNetworkGuard } from './twitter-lite-network-guard'
 import { resetMobileLiteWhatsNew } from '@/features/mobile-lite/logic/whats-new'
@@ -100,6 +101,9 @@ export default defineBackground({
 		// ==========================================================================
 		// Setup All Handlers
 		// ==========================================================================
+
+		// Optional host permissions
+		setupServiceAccessHandlers()
 
 		// Upload handlers (ImgBB, Freeimage)
 		setupUploadHandlers()

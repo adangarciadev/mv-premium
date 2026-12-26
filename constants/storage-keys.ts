@@ -27,6 +27,12 @@ export const STORAGE_KEYS = {
 	BOLD_COLOR_ENABLED: 'mvp-bold-color-enabled',
 	POST_FONT_SIZE: 'mvp-post-font-size',
 
+	// Optional host permissions (state of this browser, never exported)
+	SERVICE_ACCESS: 'mvp-service-access',
+	SERVICE_ACCESS_DISMISSED: 'mvp-service-access-dismissed',
+	SERVICE_ACCESS_DECLINED: 'mvp-service-access-declined',
+	SERVICE_ACCESS_WITHDRAWN: 'mvp-service-access-withdrawn',
+
 	// Features
 	MUTED_WORDS: 'mvp-muted-words',
 	HIDDEN_THREADS: 'mvp-hidden-threads',

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ensureServiceAccess } from '@/lib/service-access'
 import { getSettings, useSettingsStore } from '@/store/settings-store'
 import { applyMobileLiteHiddenThreads } from '../logic/hidden-threads'
 import { syncMobileLiteGalleryButton } from '../logic/gallery'
@@ -63,6 +64,7 @@ export function useMobileLiteToggles(open: boolean) {
 		try {
 			useSettingsStore.getState().setSetting('twitterLiteEmbedsEnabled', nextEnabled)
 			setTwitterLiteEmbedsEnabled(nextEnabled)
+			if (nextEnabled) void ensureServiceAccess('twitter')
 			setStatusMessage('Tweets Lite ' + (nextEnabled ? 'activados' : 'desactivados') + '. Recarga el hilo para aplicar el cambio.')
 		} catch {
 			setErrorMessage('No se pudo cambiar Tweets Lite. Inténtalo de nuevo.')

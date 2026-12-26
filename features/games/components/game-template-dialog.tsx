@@ -30,6 +30,7 @@ import { useGameSearch, useGameTemplateDataWithProgress, useIgdbCredentials } fr
 import { useDebounce } from 'use-debounce'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Badge } from '@/components/ui/badge'
+import { ServiceAccessGate } from '@/components/service-access'
 import {
 	MediaDialogShell,
 	MediaSearchInput,
@@ -269,7 +270,7 @@ export function GameTemplateDialog({ isOpen, onClose, onInsert }: GameTemplateDi
 					</div>
 				</div>
 			) : (
-				<>
+				<ServiceAccessGate service="games" persistent>
 					{/* Search Step */}
 					{step === 'search' && (
 						<div className="flex min-h-full flex-col">
@@ -460,7 +461,7 @@ export function GameTemplateDialog({ isOpen, onClose, onInsert }: GameTemplateDi
 							referrerPolicy="no-referrer"
 						/>
 					)}
-				</>
+				</ServiceAccessGate>
 			)}
 		</MediaDialogShell>
 	)

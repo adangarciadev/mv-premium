@@ -20,7 +20,9 @@ import { SettingRow, ApiKeyInput } from '../../components/settings'
 import { ProviderStatusBadge } from '../../components/settings/provider-status-badge'
 import { useSettingsStore } from '@/store/settings-store'
 import { getAvailableModels, testGeminiConnection } from '@/services/ai/gemini-service'
+import { requestServiceAccess } from '@/lib/service-access'
 import { testFootballDataConnection } from '@/services'
+import { ConnectionsSection } from './connections-section'
 import type { GeminiModel } from '@/store/settings-types'
 import {
 	getSettingDomId,
@@ -79,6 +81,12 @@ export function IntegrationsContent({ settingFilter }: { settingFilter?: Setting
 	const handleTestFootballData = async () => {
 		setTestingFootballData(true)
 		try {
+			// First, so the browser still sees the click.
+			if (footballDataApiKey && !(await requestServiceAccess('football'))) {
+				toast.error('Permite la conexión con football-data.org para probarla')
+				return
+			}
+
 			const result = await testFootballDataConnection()
 
 			if (result.ok) {
@@ -87,6 +95,7 @@ export function IntegrationsContent({ settingFilter }: { settingFilter?: Setting
 			}
 
 			const messages = {
+				'no-permission': 'Permite la conexión con football-data.org para probarla',
 				'no-key': 'Introduce primero tu API key',
 				'invalid-key': 'La API key no es válida o no tiene permisos',
 				'quota-exceeded': 'Has agotado el límite de peticiones por minuto, prueba en un minuto',
@@ -120,6 +129,7 @@ export function IntegrationsContent({ settingFilter }: { settingFilter?: Setting
 	const showGeminiKey = shouldShowSetting(settingFilter, 'gemini-api-key')
 	const showGeminiModel = shouldShowSetting(settingFilter, 'gemini-model')
 	const showFootballDataKey = shouldShowSetting(settingFilter, 'football-data-api-key')
+	const showConnections = shouldShowSetting(settingFilter, 'connections')
 	const customRowClass = (settingId: string) =>
 		cn(
 			'-mx-2 scroll-mt-28 rounded-lg border border-transparent px-2 transition-colors',
@@ -427,6 +437,12 @@ export function IntegrationsContent({ settingFilter }: { settingFilter?: Setting
 						</div>
 					)}
 				</div>
+			</div>
+
+			{showConnections && (showImageUpload || showGeminiKey || showGeminiModel || showFootballDataKey) && <Separator />}
+
+			<div id={getSettingDomId('connections')} data-setting-id="connections" className={customRowClass('connections')}>
+				<ConnectionsSection />
 			</div>
 		</SettingsSection>
 	)

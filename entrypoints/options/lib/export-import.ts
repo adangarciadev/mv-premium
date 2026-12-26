@@ -20,6 +20,10 @@ const LOCAL_PREFIX = 'local:'
  */
 const EXCLUDED_KEYS: string[] = [
 	STORAGE_KEYS.BOOKMARKS_VIEW_MODE, // View preference that shouldn't survive reset/import
+	STORAGE_KEYS.SERVICE_ACCESS, // Mirrors this browser's permissions
+	STORAGE_KEYS.SERVICE_ACCESS_DISMISSED,
+	STORAGE_KEYS.SERVICE_ACCESS_DECLINED,
+	STORAGE_KEYS.SERVICE_ACCESS_WITHDRAWN,
 	STORAGE_KEYS.MV_THEME_CSS, // Generated cache — regenerated from colorOverrides on import
 ]
 const EXCLUDED_KEYS_SET = new Set(EXCLUDED_KEYS)

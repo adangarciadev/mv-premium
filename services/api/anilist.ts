@@ -6,6 +6,7 @@
  */
 
 import { sendMessage } from '@/lib/messaging'
+import { ensureServiceAccess } from '@/lib/service-access'
 import { cachedFetch, createCacheKey, CACHE_TTL } from '@/services/media'
 import { renderTemplate } from '@/lib/template-engine'
 import { getDefaultTemplate } from '@/features/templates'
@@ -196,6 +197,9 @@ async function rehostAniListImageUrl(imageUrl: string | null): Promise<string | 
 async function rehostAniListTemplateImages<T extends { bannerUrl: string | null; coverUrl: string | null }>(
 	data: T
 ): Promise<T> {
+	// AniList images do not render on Mediavida; without access the template keeps the original URLs.
+	if ((data.bannerUrl || data.coverUrl) && !(await ensureServiceAccess('anime'))) return data
+
 	if (data.bannerUrl && data.bannerUrl === data.coverUrl) {
 		const imageUrl = await rehostAniListImageUrl(data.bannerUrl)
 		return { ...data, bannerUrl: imageUrl, coverUrl: imageUrl }

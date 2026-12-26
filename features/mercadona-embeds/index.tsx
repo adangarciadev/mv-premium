@@ -1,6 +1,7 @@
 import { MV_SELECTORS } from '@/constants'
 import { ShadowWrapper } from '@/components/shadow-wrapper'
 import { mountFeatureWithBoundary, unmountFeature } from '@/lib/content-modules/utils/react-helpers'
+import { ServiceAccessGate } from '@/components/service-access'
 import { MercadonaCard } from './mercadona-card'
 import { adjacentProduct, cardMarker as marker, productLine, productLinks as links, restoreSources } from './source-links'
 
@@ -95,7 +96,11 @@ export function watchMercadonaEmbeds(scope: HTMLElement) {
 			visibility?.unobserve(source)
 			mounted.set(source, host)
 		}
-		mountFeatureWithBoundary(key, host, <ShadowWrapper><MercadonaCard products={products} /></ShadowWrapper>, 'Ficha de Mercadona')
+		mountFeatureWithBoundary(key, host, (
+			<ShadowWrapper>
+				<ServiceAccessGate service="mercadona"><MercadonaCard products={products} /></ServiceAccessGate>
+			</ShadowWrapper>
+		), 'Ficha de Mercadona')
 	}
 
 	const visibility = typeof IntersectionObserver === 'undefined' ? undefined : new IntersectionObserver(entries => {

@@ -23,6 +23,8 @@ import Hash from 'lucide-react/dist/esm/icons/hash'
 import AppWindow from 'lucide-react/dist/esm/icons/app-window'
 import Check from 'lucide-react/dist/esm/icons/check'
 import { toast } from 'sonner'
+import { logger } from '@/lib/logger'
+import { requestServiceAccess } from '@/lib/service-access'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -118,6 +120,8 @@ export function ContentTabContent({ settingFilter }: { settingFilter?: SettingsC
 				<Switch
 					checked={twitterLiteEmbedsEnabled}
 					onCheckedChange={checked => {
+						// Tweets Lite also works without it, with FxTwitter's data and without blocking X's scripts.
+						if (checked) requestServiceAccess('twitter').catch(error => logger.warn('Permission request failed', error))
 						setSetting('twitterLiteEmbedsEnabled', checked)
 						toast.success(checked ? 'Modo ligero de tweets activado' : 'Configuración guardada')
 					}}

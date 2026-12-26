@@ -220,6 +220,10 @@ El backup futuro deberia ser un objeto versionado, por allowlist y con valores y
       "mvp-bookmarks-view-mode",
       "mvp-last-seen-version",
       "mvp-storage-version",
+      "mvp-service-access",
+      "mvp-service-access-dismissed",
+      "mvp-service-access-declined",
+      "mvp-service-access-withdrawn",
       "mvp-homepage-recent-forums",
       "mvp-live-threads"
     ],

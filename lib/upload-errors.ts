@@ -6,6 +6,7 @@ export type UploadErrorCode =
 	| 'network_error'
 	| 'payload_too_large'
 	| 'invalid_api_key'
+	| 'permission_required'
 	| 'internal_error'
 	| 'unknown'
 
@@ -52,6 +53,10 @@ export function classifyUploadError({ status, message = '', provider }: Classify
 export function getUploadErrorUserMessage(errorCode: UploadErrorCode, provider?: UploadProvider): string {
 	if (errorCode === 'payload_too_large') {
 		return 'La imagen es demasiado grande para subirla.'
+	}
+
+	if (errorCode === 'permission_required') {
+		return 'Para subir imágenes, permite el acceso a freeimage.host o configura una API key de ImgBB en Ajustes → Integraciones.'
 	}
 
 	if (errorCode === 'invalid_api_key') {

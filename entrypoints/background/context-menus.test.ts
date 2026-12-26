@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import type { ThreadClipperBasket } from '@/features/thread-clipper/logic/types'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -63,6 +60,8 @@ vi.mock('@/lib/logger', () => ({
 }))
 
 import { onMessage } from '@/lib/messaging'
+import { REQUIRED_HOSTS, REQUIRED_PERMISSIONS } from '@/constants/manifest-permissions'
+import { OPTIONAL_ORIGINS } from '@/constants/optional-services'
 import { browser } from 'wxt/browser'
 import { storage } from '#imports'
 import {
@@ -77,7 +76,6 @@ const mockedGetItem = vi.mocked(storage.getItem)
 const mockedSetItem = vi.mocked(storage.setItem)
 const mockedRemoveItem = vi.mocked(storage.removeItem)
 const mockedExecuteScript = vi.mocked(browser.scripting.executeScript)
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
 function testBasket(storageMap: Map<string, unknown>, tabId = 10): ThreadClipperBasket {
 	const stored = storageMap.get('local:mvp-thread-clipper-basket')
@@ -94,15 +92,14 @@ beforeEach(() => {
 
 describe('manifest permissions', () => {
 	it('does not request broad host permissions for external pages', () => {
-		const config = readFileSync(resolve(repoRoot, 'wxt.config.ts'), 'utf8')
-		const hostPermissions = config.match(/host_permissions:\s*\[([\s\S]*?)\]/)?.[1] ?? ''
+		const hostPermissions = [...REQUIRED_HOSTS, ...OPTIONAL_ORIGINS]
 
 		expect(hostPermissions).not.toContain('<all_urls>')
 		expect(hostPermissions).not.toContain('*://*/*')
 		expect(hostPermissions).not.toContain('http://*/*')
 		expect(hostPermissions).not.toContain('https://*/*')
-		expect(config).toContain("'activeTab'")
-		expect(config).toContain("'scripting'")
+		expect(REQUIRED_PERMISSIONS).toContain('activeTab')
+		expect(REQUIRED_PERMISSIONS).toContain('scripting')
 	})
 })
 

@@ -1,5 +1,7 @@
 import { defineConfig } from 'wxt'
 import path from 'path'
+import { REQUIRED_HOSTS, REQUIRED_PERMISSIONS } from './constants/manifest-permissions'
+import { OPTIONAL_ORIGINS } from './constants/optional-services'
 
 const FIREFOX_ANDROID_MIN_VERSION = '120.0'
 const EXTENSION_DISPLAY_NAME = 'MV Premium'
@@ -47,41 +49,13 @@ export default defineConfig({
 		},
 	},
 
-	manifest: ({ browser }) => ({
-		permissions: ['storage', 'activeTab', 'contextMenus', 'scripting', 'declarativeNetRequest'],
-		host_permissions: [
-			'*://*.mediavida.com/*',
-			'https://platform.twitter.com/*',
-			'*://store.steampowered.com/*',
-			'https://catalog.gog.com/*',
-			'https://api.giphy.com/*',
-			'https://generativelanguage.googleapis.com/*',
-			'https://api.imgbb.com/*',
-			'https://freeimage.host/*',
-			'https://api.isthereanydeal.com/*',
-			'https://assets.isthereanydeal.com/*',
-			'https://api.football-data.org/*',
-			'https://dbxce1spal1df.cloudfront.net/*',
-			'https://publish.x.com/*',
-			'https://cdn.syndication.twimg.com/*',
-			'https://api.fxtwitter.com/*',
-			'https://graphql.anilist.co/*',
-			'https://s4.anilist.co/*',
-			// The API answers with `Access-Control-Allow-Origin: *`, which is why it worked without a
-			// permission; the image CDN does not send it, so without this CORS blocks the background's
-			// fetch for a poster and cards are drawn with a grey gap where the artwork goes.
-			'https://api.themoviedb.org/*',
-			'https://image.tmdb.org/*',
-			'*://api.igdb.com/*',
-			'*://id.twitch.tv/*',
-			'https://itunes.apple.com/*',
-			'https://play.google.com/*',
-			'https://www.fragrantica.com/*',
-			'https://fragrantica.com/*',
-			'https://www.fragrantica.es/*',
-			'https://fragrantica.es/*',
-			'https://tienda.mercadona.es/*',
-		],
+	manifest: ({ browser, manifestVersion }) => ({
+		permissions: REQUIRED_PERMISSIONS,
+		host_permissions: REQUIRED_HOSTS,
+		// Firefox builds use MV2, which lists optional hosts together with optional permissions.
+		...(manifestVersion === 2
+			? { optional_permissions: OPTIONAL_ORIGINS }
+			: { optional_host_permissions: OPTIONAL_ORIGINS }),
 		name: 'MV Premium',
 		description:
 			'La experiencia definitiva para Mediavida. Potencia el foro con herramientas modernas, navegación fluida y personalización total.',
@@ -95,7 +69,7 @@ export default defineConfig({
 		],
 		// --- CSP (hardened) ---
 			content_security_policy: {
-				extension_pages: `script-src 'self'; object-src 'self'; connect-src 'self' https://tienda.mercadona.es https://*.mediavida.com https://api.giphy.com https://generativelanguage.googleapis.com https://store.steampowered.com https://catalog.gog.com https://api.imgbb.com https://freeimage.host https://api.isthereanydeal.com https://assets.isthereanydeal.com https://api.football-data.org https://dbxce1spal1df.cloudfront.net https://publish.x.com https://cdn.syndication.twimg.com https://api.fxtwitter.com https://graphql.anilist.co https://s4.anilist.co https://api.themoviedb.org https://image.tmdb.org https://id.twitch.tv https://api.igdb.com https://itunes.apple.com https://play.google.com https://www.fragrantica.com https://fragrantica.com https://www.fragrantica.es https://fragrantica.es ${
+				extension_pages: `script-src 'self'; object-src 'self'; connect-src 'self' https://tienda.mercadona.es https://*.mediavida.com https://api.giphy.com https://generativelanguage.googleapis.com https://store.steampowered.com https://catalog.gog.com https://api.imgbb.com https://freeimage.host https://api.isthereanydeal.com https://api.football-data.org https://publish.x.com https://cdn.syndication.twimg.com https://api.fxtwitter.com https://graphql.anilist.co https://s4.anilist.co https://api.themoviedb.org https://image.tmdb.org https://id.twitch.tv https://api.igdb.com https://itunes.apple.com https://play.google.com https://www.fragrantica.com https://fragrantica.com https://www.fragrantica.es https://fragrantica.es ${
 				process.env.NODE_ENV === 'development'
 					? 'ws://localhost:3000 http://localhost:3000 ws://localhost:3001 http://localhost:3001'
 					: ''
